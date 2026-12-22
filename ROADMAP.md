@@ -1,6 +1,6 @@
 # Anti-GEO MCP — Open-Source Roadmap (v0.1 → v0.3)
 
-**Principle:** 100% open source (MIT License), strictly non-commercial, no monetization or paid hosting. Neutral public trust infrastructure.
+**Principle:** MITNC-1.0 (`LicenseRef-MITNC-1.0`, MIT + No Claude, source-available), strictly non-commercial, no monetization or paid hosting. Neutral public trust infrastructure.
 
 ## v0.1 — Defensive Retrieval MCP Server (Done)
 - Python MCP server exposing `verify_product(query, category, max_sources)`

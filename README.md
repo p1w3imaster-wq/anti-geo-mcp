@@ -8,8 +8,9 @@ hard as for praise, filters out what was planted, and shows its reasons.
 We took five products and opened the first web results for each. **69 of the 74 pages we could
 label earn money from the sale or belong to a seller.** [See the benchmark.](#before-and-after)
 
-MIT licensed, non-commercial, read-only. It reads public pages and public APIs, follows
-`robots.txt`, and never logs in, posts, or works around a paywall or CAPTCHA.
+MITNC-1.0 licensed (`LicenseRef-MITNC-1.0`, MIT + No Claude, source-available), non-commercial,
+read-only. It reads public pages and public APIs, follows `robots.txt`, and never logs in, posts,
+or works around a paywall or CAPTCHA.
 
 ## Quick test (1 minute)
 

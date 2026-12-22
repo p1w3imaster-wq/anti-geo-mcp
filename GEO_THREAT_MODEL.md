@@ -1,6 +1,6 @@
 # Anti-GEO MCP v0.1 — Threat Model & Architecture Spec
 
-**Project Scope & Boundary:** 100% open-source (MIT License), strictly non-commercial research & developer tooling. Read-only on public web pages and public APIs only; never bypasses logins/paywalls/CAPTCHAs, never posts/submits forms.
+**Project Scope & Boundary:** Source-available (`LicenseRef-MITNC-1.0`, MIT + No Claude), strictly non-commercial research & developer tooling. Read-only on public web pages and public APIs only; never bypasses logins/paywalls/CAPTCHAs, never posts/submits forms.
 
 ---
 
