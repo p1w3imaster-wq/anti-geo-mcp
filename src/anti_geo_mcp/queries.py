@@ -37,11 +37,16 @@ def build_plan(query: str, category: str = "general") -> QueryPlan:
     entities = entities_of(query)
     if not entities:
         raise ValueError("query must name a product or tool")
-    hint = "" if category.strip().lower() in {"", "general"} else f" {category.strip()}"
+    cat = "" if category.strip().lower() in {"", "general"} else category.strip()
+    hint = f" {cat}" if cat else ""
     queries: list[SearchQuery] = []
 
     def add(intent: Intent, entity: str, words: str) -> None:
-        queries.append(SearchQuery(text=f'"{entity}"{hint} {words}', entity=entity, intent=intent))
+        queries.append(
+            SearchQuery(
+                text=f'"{entity}"{hint} {words}', entity=entity, intent=intent, category=cat
+            )
+        )
 
     for entity in entities:
         add("official", entity, "official site pricing documentation")

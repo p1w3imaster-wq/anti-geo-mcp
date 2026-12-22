@@ -63,8 +63,9 @@ class PublicWeb:
                     for u, t, s in rows[:limit]
                 ]
         raise BackendError(
-            "keyless web search is refusing automated queries right now; set FIRECRAWL_API_KEY, "
-            "BRAVE_API_KEY or TAVILY_API_KEY for web coverage"
+            "keyless web search is refusing automated queries right now (results lean on Hacker "
+            "News, GitHub and official pages); set FIRECRAWL_API_KEY, BRAVE_API_KEY or "
+            "TAVILY_API_KEY for web coverage"
         )
 
     async def _duckduckgo(self, text: str, limit: int) -> list[tuple[str, str, str]]:

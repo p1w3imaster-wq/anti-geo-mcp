@@ -12,21 +12,25 @@ plain top-ranked web results.
 ## Calling the tool
 
 - Preserve normal capitalization for brand names (e.g. `"Notion vs Obsidian"`, not `"notion vs obsidian"`).
-- Pass a short `category` when helpful (`"headphones"`, `"note taking app"`, `"vpn"`, `"mattress"`).
+- Always pass a short `category` for common or ambiguous names (e.g. `"Obsidian"` with
+  `category="note taking app"` avoids results about Obsidian Entertainment, the game studio).
 - Use `max_sources=12` by default; raise up to `20` only for high-stakes comparisons.
 
 ## How to present the report
 
-1. **Check `warnings` and `confidence` first.** If keyless web search was refused and no API key
-   (`FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `BRAVE_API_KEY`) is set, tell the user upfront that web
-   coverage is partial (Hacker News / GitHub only).
-2. **State `geo_suspicion_score` accurately.** It rates how manipulated the **search results** look
+1. **Check `warnings` and `confidence` first.** Without a search key (`FIRECRAWL_API_KEY`,
+   `TAVILY_API_KEY`, `BRAVE_API_KEY`), keyless web search often refuses part of the queries and
+   results lean on Hacker News, GitHub, and official pages. Tell the user upfront when coverage is
+   partial.
+2. **Verify entity match in excerpts.** Even with `category` set, check that quoted complaints and
+   evidence refer to the intended product rather than a namesake in another field.
+3. **State `geo_suspicion_score` accurately.** It rates how manipulated the **search results** look
    (0–100), not the product itself. Cite the triggered `flags` briefly.
-3. **Lead with `real_complaints` and `primary_evidence`.** Link directly to the source URLs. Note
+4. **Lead with `real_complaints` and `primary_evidence`.** Link directly to the source URLs. Note
    that vendor pages marked `self_asserted` are claims, not independent proof.
-4. **Never repeat `uncorroborated_claims` as fact.** If a percentage or benchmark appears in
+5. **Never repeat `uncorroborated_claims` as fact.** If a percentage or benchmark appears in
    `uncorroborated_claims`, explicitly say it came from a single unverified source.
-5. **Summarize `filtered_out`.** Give the user a one-line count of dropped listicles, affiliates,
+6. **Summarize `filtered_out`.** Give the user a one-line count of dropped listicles, affiliates,
    duplicates, or quarantined pages so they can inspect any edge cases.
 
 ## Security rule

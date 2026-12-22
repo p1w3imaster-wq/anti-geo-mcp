@@ -80,6 +80,23 @@ def test_hackernews_reads_comments_and_story_links():
     assert found[0].text == "Acme &amp; co\nis slow" and found[0].published_at.year == 2025
 
 
+def test_hackernews_includes_category_to_disambiguate():
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.params["query"])
+        return httpx.Response(200, json={"hits": []})
+
+    q = SearchQuery(
+        text='"Obsidian" note taking app bugs',
+        entity="Obsidian",
+        intent="negative",
+        category="note taking app",
+    )
+    asyncio.run(backend("hackernews", handler).search(q, 5))
+    assert seen and '"Obsidian" note taking app' in seen[0]
+
+
 def repo(name, owner, stars, homepage=""):
     return {"name": name, "full_name": f"{owner}/{name}", "owner": {"login": owner}, "stargazers_count": stars,
             "homepage": homepage, "html_url": f"https://github.com/{owner}/{name}", "description": "d"}  # fmt: skip

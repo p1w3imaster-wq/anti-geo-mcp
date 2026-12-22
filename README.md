@@ -150,9 +150,10 @@ pages have no label until you add one.
 | DuckDuckGo HTML, then Marginalia | none, best effort |
 | Firecrawl, Tavily, Brave | `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `BRAVE_API_KEY` |
 
-**Set one web key.** The keyless web engines often refuse automated queries. When they do, the
-report says so, lowers its confidence, and uses Hacker News, GitHub and the pages they link to.
-That is thin for software and close to nothing for physical products.
+**Set one web key.** Without a key, keyless web engines often refuse part of the automated queries
+(e.g. 4 to 6 of 7 queries). When they do, the report says so, lowers its confidence, and leans on
+Hacker News, GitHub and official pages. That works best for software and is thin for physical
+products.
 
 The easiest is the **Firecrawl Free plan**. Any one of these is enough:
 
@@ -280,6 +281,8 @@ query -> queries.py    same official, negative and community searches for every 
 
 ## Limits
 
+- Ambiguous product names can match another meaning (e.g. "Obsidian" matching the game studio).
+  Pass a specific `category` (such as `"note taking app"`) and check the excerpts.
 - Detection uses rules and text similarity. Paraphrased copies and well-disguised paid posts will
   get through, and some honest pages will be dropped. `filtered_out` lets you check.
 - `real_complaints` can misread a sentence ("ripgrep doesn't slow down"). Check the excerpt and link.

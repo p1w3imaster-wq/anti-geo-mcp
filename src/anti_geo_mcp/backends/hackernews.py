@@ -31,9 +31,10 @@ class HackerNews:
     async def search(self, query: SearchQuery, limit: int) -> list[Source]:
         if query.intent == "official":
             return []
-        params: dict[str, str | int] = {"query": f'"{query.entity}"', "hitsPerPage": limit}
+        cat = f" {query.category.strip()}" if query.category.strip() else ""
+        params: dict[str, str | int] = {"query": f'"{query.entity}"{cat}', "hitsPerPage": limit}
         if query.intent == "negative":
-            params["query"] = f'"{query.entity}" {_NEGATIVE}'
+            params["query"] = f'"{query.entity}"{cat} {_NEGATIVE}'
             params["optionalWords"] = _NEGATIVE
             params["tags"] = "comment"
             params["hitsPerPage"] = _NEGATIVE_HITS

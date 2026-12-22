@@ -46,6 +46,7 @@ class SearchQuery(BaseModel):
     text: str
     entity: str
     intent: Intent
+    category: str = ""
 
 
 class QueryPlan(BaseModel):
