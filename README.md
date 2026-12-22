@@ -13,7 +13,7 @@ the sale or belonged to a seller. `anti-geo-mcp` pairs normal queries with manda
 refund searches, strips planted or paid pages, and returns a transparent report.
 
 ```text
-$ uv run anti-geo-mcp verify "NordVPN" --category vpn
+$ uv run anti-geo-mcp verify "<product>" --category vpn
 geo_suspicion_score : 43 / 100
 flags               : listicle_spam (+15), affiliate_or_pr (+10), vendor_comparison (+13), ...
 filtered_out        : 12 paid/affiliate/listicle pages dropped
@@ -109,13 +109,13 @@ Published sources for these tactics:
 review". **After** is what Anti-GEO keeps for the same product.
 
 <!-- comparison:start -->
-| Category (product) | Before: first results that profit from the sale | After: such pages among those kept | Before: results that mention a complaint | After: independent complaints | Suspicion score |
+| Category | Before: first results that profit from the sale | After: such pages among those kept | Before: results that mention a complaint | After: independent complaints | Suspicion score |
 |---|---|---|---|---|---|
-| Greens powder (AG1) | 12 of 13 | 0 of 4 | 3 | 1 | 38 |
-| Mattresses (Saatva) | 18 of 18 | 0 of 1 | 2 | 0 | 42 |
-| AI meeting notes (Otter.ai) | 9 of 13 | 2 of 6 | 0 | 0 | 62 |
-| VPN (NordVPN) | 15 of 15 | 3 of 6 | 3 | 10 | 43 |
-| Web hosting (Bluehost) | 15 of 15 | 1 of 3 | 5 | 2 | 44 |
+| Greens powder | 12 of 13 | 0 of 4 | 3 | 1 | 38 |
+| Mattresses | 18 of 18 | 0 of 1 | 2 | 0 | 42 |
+| AI meeting notes | 9 of 13 | 2 of 6 | 0 | 0 | 62 |
+| VPN | 15 of 15 | 3 of 6 | 3 | 10 | 43 |
+| Web hosting | 15 of 15 | 1 of 3 | 5 | 2 | 44 |
 | **All five** | **69 of 74** | **6 of 20** | **13** | **13** | |
 
 Cost: 3 of 17 independent pages were dropped by mistake.
@@ -248,12 +248,12 @@ Filtering alone can only go so far, because some claims cannot be confirmed just
 web pages. In our benchmark, these statements had no independent source:
 
 <!-- hard-claims:start -->
-| Kind of claim | Unconfirmed statements | Products |
+| Kind of claim | Unconfirmed statements | Categories |
 |---|---|---|
-| Nutrient and ingredient amounts | 9 | AG1 |
-| Speed, uptime and accuracy | 9 | Bluehost, NordVPN |
-| Customer satisfaction and popularity | 5 | NordVPN, Saatva |
-| Returns and complaint handling | 2 | Saatva |
+| Nutrient and ingredient amounts | 9 | Greens powder |
+| Speed, uptime and accuracy | 9 | VPN, Web hosting |
+| Customer satisfaction and popularity | 5 | Mattresses, VPN |
+| Returns and complaint handling | 2 | Mattresses |
 
 What independent complaints are about most: billing (4), reliability (4), trust (3).
 <!-- hard-claims:end -->

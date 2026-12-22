@@ -110,13 +110,13 @@ def run() -> list[Result]:
 
 def comparison(results: list[Result]) -> str:
     rows = [
-        "| Category (product) | Before: first results that profit from the sale "
+        "| Category | Before: first results that profit from the sale "
         "| After: such pages among those kept | Before: results that mention a complaint "
         "| After: independent complaints | Suspicion score |",
         "|---|---|---|---|---|---|",
     ]
     rows += [
-        f"| {r.name} ({r.product}) | {r.paid_before} of {r.read_before} | {r.paid_kept} of {r.kept}"
+        f"| {r.name} | {r.paid_before} of {r.read_before} | {r.paid_kept} of {r.kept}"
         f" | {r.complaints_before} | {r.complaints_after} | {r.score} |"
         for r in results
     ]
@@ -137,8 +137,8 @@ def hard_claims(results: list[Result]) -> str:
     for r in results:
         for kind, _ in r.claims:
             count[kind] += 1
-            seen[kind].add(r.product)
-    rows = ["| Kind of claim | Unconfirmed statements | Products |", "|---|---|---|"]
+            seen[kind].add(r.name)
+    rows = ["| Kind of claim | Unconfirmed statements | Categories |", "|---|---|---|"]
     del count["Other"]
     rows += [f"| {k} | {n} | {', '.join(sorted(seen[k]))} |" for k, n in count.most_common()]
     themes = sum((r.themes for r in results), Counter[str]())
