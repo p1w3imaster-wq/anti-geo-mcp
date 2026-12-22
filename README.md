@@ -128,6 +128,26 @@ web search, and your query is sent to every source in use.
 
 ## Connect an MCP client
 
+Run directly from GitHub with `uvx` (no clone needed):
+
+```json
+{
+  "mcpServers": {
+    "anti-geo": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/p1w3imaster-wq/anti-geo-mcp",
+        "anti-geo-mcp"
+      ],
+      "env": { "FIRECRAWL_API_KEY": "fc-..." }
+    }
+  }
+}
+```
+
+Or from a local clone:
+
 ```json
 {
   "mcpServers": {
@@ -139,6 +159,9 @@ web search, and your query is sent to every source in use.
   }
 }
 ```
+
+If your agent supports skills, point it at [SKILL.md](SKILL.md) so it automatically uses
+`verify_product` whenever you ask to compare or research a product.
 
 The server has one tool, `verify_product(query, category="general", max_sources=12)`. `query` is a
 product ("Obsidian") or a comparison ("Notion vs Obsidian"). Write a name with its usual capitals:
