@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "anti-geo-mcp"
+version = "0.1.0"
+description = "MCP server that protects AI agents from Generative Engine Optimization (GEO) poisoning when researching products and tools."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Anti-GEO MCP contributors" }]
+keywords = ["mcp", "geo", "generative-engine-optimization", "prompt-injection", "search"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+]
+dependencies = ["mcp>=2.4,<3", "httpx>=0.28,<1", "pydantic>=2.12,<3"]
+
+[project.scripts]
+anti-geo-mcp = "anti_geo_mcp.server:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.15", "mypy>=1.18"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/anti_geo_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "E501"]
+"src/anti_geo_mcp/signals.py" = ["E501"]
+"src/anti_geo_mcp/injection.py" = ["E501"]
+
+[tool.mypy]
+files = ["src"]
+strict = true
