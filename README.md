@@ -1,29 +1,65 @@
-# Anti-GEO MCP
+# anti-geo-mcp
 
-An [MCP](https://modelcontextprotocol.io) server and CLI that checks products against **Generative
-Engine Optimization (GEO)**: affiliate listicles, astroturfing, rival-written reviews, and prompt
-injection. It runs complaint and refund searches alongside normal ones, drops planted or paid
-pages, and returns what is left with its reasons.
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![MCP](https://img.shields.io/badge/MCP-stdio-black.svg)](https://modelcontextprotocol.io)
+[![License: MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-orange.svg)](LICENSE)
 
-We took five products and opened the first web results for each. **69 of the 74 pages we could
-label earn money from the sale or belong to a seller.** [See the benchmark.](#before-and-after)
+Filter affiliate listicles, astroturfing, rival-written reviews, and hidden AI prompt injections
+out of product research. Works as an [MCP](https://modelcontextprotocol.io) server or a standalone
+CLI.
 
-MITNC-1.0 licensed (`LicenseRef-MITNC-1.0`, MIT + No Claude, source-available), non-commercial,
-read-only. It reads public pages and public APIs, follows `robots.txt`, and never logs in, posts,
-or works around a paywall or CAPTCHA.
+In our five-product capture, **69 of 74 labelled first-page web results** earned a commission on
+the sale or belonged to a seller. `anti-geo-mcp` pairs normal queries with mandatory complaint and
+refund searches, strips planted or paid pages, and returns a transparent report.
 
-## Quick test (1 minute)
+```text
+$ uv run anti-geo-mcp verify "NordVPN" --category vpn
+geo_suspicion_score : 43 / 100
+flags               : listicle_spam (+15), affiliate_or_pr (+10), vendor_comparison (+13), ...
+filtered_out        : 12 paid/affiliate/listicle pages dropped
+real_complaints     : 10 independent customer & class-action auto-renewal reports kept
+```
 
-Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). From a clone of this repository:
+Licensed under [MITNC-1.0](LICENSE) (`LicenseRef-MITNC-1.0`, MIT + No Claude, source-available).
+Non-commercial and read-only: reads public pages and public APIs, obeys `robots.txt`, and never
+logs in, posts, or bypasses paywalls or CAPTCHAs.
+
+## Quick start
+
+Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/).
+
+**Run from the terminal (no MCP client required):**
 
 ```bash
+git clone https://github.com/p1w3imaster-wq/anti-geo-mcp && cd anti-geo-mcp
 uv sync
-export FIRECRAWL_API_KEY=fc-...    # optional but recommended, free, no card: see "Search sources"
+export FIRECRAWL_API_KEY=fc-...    # optional, free (1,000 credits/mo, no card)
 uv run anti-geo-mcp verify "Notion vs Obsidian"
 uv run anti-geo-mcp verify "Sony WH-1000XM5" --category headphones
 ```
 
-`--json` prints the full report. `--max-sources N` (1–30, default 12) sets how many pages to open.
+Pass `--json` for machine-readable output, or `--max-sources N` (1-30, default 12).
+
+**Or add directly to your MCP client with `uvx` (no clone required):**
+
+```json
+{
+  "mcpServers": {
+    "anti-geo": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/p1w3imaster-wq/anti-geo-mcp",
+        "anti-geo-mcp"
+      ],
+      "env": { "FIRECRAWL_API_KEY": "fc-..." }
+    }
+  }
+}
+```
+
+If your agent supports skills, point it at [SKILL.md](SKILL.md) so it automatically calls
+`verify_product` on product research queries.
 
 ## How Anti-GEO filters suspected GEO
 
@@ -132,27 +168,9 @@ default, which uses no scrape credits. Plans were checked in December 2026.
 If you set several keys, all of them are used on every check. Configured keys replace the keyless
 web search, and your query is sent to every source in use.
 
-## Connect an MCP client
+## MCP tool reference
 
-Run directly from GitHub with `uvx` (no clone needed):
-
-```json
-{
-  "mcpServers": {
-    "anti-geo": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/p1w3imaster-wq/anti-geo-mcp",
-        "anti-geo-mcp"
-      ],
-      "env": { "FIRECRAWL_API_KEY": "fc-..." }
-    }
-  }
-}
-```
-
-Or from a local clone:
+If you prefer running from a local clone instead of `uvx`:
 
 ```json
 {
@@ -165,9 +183,6 @@ Or from a local clone:
   }
 }
 ```
-
-If your agent supports skills, point it at [SKILL.md](SKILL.md) so it automatically uses
-`verify_product` whenever you ask to compare or research a product.
 
 The server has one tool, `verify_product(query, category="general", max_sources=12)`. `query` is a
 product ("Obsidian") or a comparison ("Notion vs Obsidian"). Write a name with its usual capitals:
