@@ -206,3 +206,9 @@ def test_tool_over_mcp(monkeypatch):
     report = result.structured_content
     assert report["real_complaints"][0]["excerpt"] == "Acme is slow."
     assert report["warnings"] == ["fake: 1 of 7 queries failed: down"]
+
+
+def test_running_out_of_credits_is_explained():
+    firecrawl = backend("firecrawl", lambda r: httpx.Response(402), FIRECRAWL_API_KEY="k")
+    with pytest.raises(BackendError, match="out of credits"):
+        asyncio.run(firecrawl.search(Q, 5))

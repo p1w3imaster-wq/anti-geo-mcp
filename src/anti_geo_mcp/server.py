@@ -48,11 +48,3 @@ async def verify_product(
     geo_suspicion_score for how manipulated the search results look.
     """
     return await verify(query, category, max_sources)
-
-
-def main() -> None:
-    server.run()
-
-
-if __name__ == "__main__":
-    main()

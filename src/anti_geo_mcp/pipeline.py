@@ -25,7 +25,7 @@ async def _run_backend(
     queries: Sequence[SearchQuery] = plan.queries
     if backend.compact:
         queries = list({(q.entity, q.intent): q for q in reversed(plan.queries)}.values())
-    slots = asyncio.Semaphore(3)
+    slots = asyncio.Semaphore(2)  # what free search plans allow
 
     async def one(query: SearchQuery) -> list[Source]:
         async with slots:

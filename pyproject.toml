@@ -21,7 +21,7 @@ classifiers = [
 dependencies = ["mcp>=2.4,<3", "httpx>=0.28,<1", "pydantic>=2.12,<3"]
 
 [project.scripts]
-anti-geo-mcp = "anti_geo_mcp.server:main"
+anti-geo-mcp = "anti_geo_mcp.cli:main"
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.15", "mypy>=1.18"]

@@ -27,6 +27,8 @@ async def request_json(client: httpx.AsyncClient, method: str, url: str, **kwarg
         raise BackendError(f"unreachable ({type(error).__name__})") from error
     if response.status_code in {403, 429}:
         raise BackendError(f"rate limited or refused (HTTP {response.status_code})")
+    if response.status_code == 402:
+        raise BackendError("out of credits for this billing period")
     if response.status_code == 401:
         raise BackendError("API key rejected")
     if response.status_code >= 400:
