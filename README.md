@@ -1,9 +1,9 @@
 # Anti-GEO MCP
 
-Ask an AI which product to buy and it reads the web for you. A growing industry, called
-**Generative Engine Optimization (GEO)**, works on what it finds there. Anti-GEO MCP is an
-[MCP](https://modelcontextprotocol.io) server and command line tool that searches for complaints as
-hard as for praise, filters out what was planted, and shows its reasons.
+An [MCP](https://modelcontextprotocol.io) server and CLI that checks products against **Generative
+Engine Optimization (GEO)**: affiliate listicles, astroturfing, rival-written reviews, and prompt
+injection. It runs complaint and refund searches alongside normal ones, drops planted or paid
+pages, and returns what is left with its reasons.
 
 We took five products and opened the first web results for each. **69 of the 74 pages we could
 label earn money from the sale or belong to a seller.** [See the benchmark.](#before-and-after)
@@ -96,8 +96,8 @@ uv run python -m benchmarks.run
 
 How to read it:
 
-- **Fewer sellers, not more complaints.** The number of complaints barely changes. What changes is
-  who is speaking: forum users and customers instead of pages paid by the sale.
+- **Same complaint count, different sources.** Both columns show 13 complaints, but after filtering
+  they come from customer and forum posts rather than affiliate sites.
 - **Only labelled pages count.** 32 of the 135 pages could not be opened or judged.
 - **A separate AI agent did the labelling** from page digests, without seeing this tool's verdicts.
   The labels and reasons are in [labels.json](benchmarks/labels.json); corrections are welcome.
@@ -232,8 +232,8 @@ A search source works the same way: an object with `name`, `compact` and `search
 
 ## What comes next: facts that can be checked
 
-Filtering has a limit. Some claims cannot be confirmed by reading more pages. In the benchmark,
-these kinds of statement had no independent source:
+Filtering alone can only go so far, because some claims cannot be confirmed just by reading more
+web pages. In our benchmark, these statements had no independent source:
 
 <!-- hard-claims:start -->
 | Kind of claim | Unconfirmed statements | Products |
