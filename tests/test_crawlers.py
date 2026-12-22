@@ -114,3 +114,30 @@ def test_confidence_is_low_when_most_web_searches_failed():
     posts = [post(i, f"Acme remark {i}") for i in range(20)]
     down = BackendStatus(backend="public_web", ok=False, requests=7, failed=6, detail="refused")
     assert run(posts, backends=[down]).confidence == "low"
+
+
+def test_a_hanging_site_does_not_hold_up_the_report(monkeypatch):
+    class Slow(Mine):
+        async def html(self, url):
+            await asyncio.sleep(60 if "hang" in url else 0)
+            return await super().html(url)
+
+    monkeypatch.setattr(pipeline, "PAGE_SECONDS", 0.05)
+    report = verify(Slow(), "https://hang.org/x", "https://a.org/x")
+    assert report.real_complaints
+    assert any("no answer within 0.05 seconds" in w for w in report.warnings)
+
+
+def test_a_hanging_search_does_not_hold_up_the_report(monkeypatch):
+    class Hanging(Results):
+        async def search(self, query, limit):
+            if query.intent == "negative":
+                await asyncio.sleep(60)
+            return await super().search(query, limit)
+
+    monkeypatch.setattr(pipeline, "SEARCH_SECONDS", 0.05)
+    report = asyncio.run(
+        pipeline.verify("Acme", backends=[Hanging("https://a.org/x")], crawler=Mine())
+    )
+    assert report.real_complaints
+    assert any("results: 1 of 3 queries failed: no answer" in w for w in report.warnings)

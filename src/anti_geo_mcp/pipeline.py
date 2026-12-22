@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Sequence
+from collections.abc import Coroutine, Iterable, Sequence
+from typing import Any, TypeVar
 
 import httpx
 
@@ -16,8 +17,41 @@ from .models import BackendStatus, QueryPlan, Report, SearchQuery, Source
 from .queries import build_plan
 from .urls import canonical
 
+T = TypeVar("T")
+
 RESULTS_PER_QUERY = 10
 MAX_SOURCES = 30
+# Hard limits: library timeouts restart with every byte, so one slow site could hold up the rest.
+SEARCH_SECONDS = 30.0
+PAGE_SECONDS = 15.0
+
+
+async def _within(seconds: float, jobs: Iterable[Coroutine[Any, Any, T]]) -> list[T | Exception]:
+    """Results in order, with an exception for each job that failed or ran out of time."""
+    tasks = [asyncio.ensure_future(job) for job in jobs]
+    if not tasks:
+        return []
+    try:
+        _, late = await asyncio.wait(tasks, timeout=seconds)
+    except asyncio.CancelledError:
+        for task in tasks:
+            task.cancel()
+        raise
+    for task in late:
+        task.cancel()
+    if late:
+        await asyncio.wait(late, timeout=1)
+    out: list[T | Exception] = []
+    for task in tasks:
+        if task in late:
+            out.append(BackendError(f"no answer within {seconds:g} seconds"))
+        elif isinstance(error := task.exception(), Exception):
+            out.append(error)
+        elif error is not None:
+            raise error
+        else:
+            out.append(task.result())
+    return out
 
 
 async def _run_backend(
@@ -32,7 +66,7 @@ async def _run_backend(
         async with slots:
             return await backend.search(query, RESULTS_PER_QUERY)
 
-    done = await asyncio.gather(*(one(q) for q in queries), return_exceptions=True)
+    done = await _within(SEARCH_SECONDS, (one(q) for q in queries))
     lists: list[list[Source]] = []
     errors: list[str] = []
     for result in done:
@@ -40,8 +74,6 @@ async def _run_backend(
             errors.append(str(result))
         elif isinstance(result, Exception):
             errors.append(f"unexpected response ({type(result).__name__})")
-        elif isinstance(result, BaseException):
-            raise result
         else:
             lists.append(result)
     detail = f"{len(errors)} of {len(done)} queries failed: {errors[0]}" if errors else ""
@@ -70,7 +102,7 @@ async def _open_pages(crawler: Crawler, urls: list[str]) -> tuple[list[str | Non
             return None
         return await crawler.html(url)
 
-    done = await asyncio.gather(*(one(u) for u in urls), return_exceptions=True)
+    done = await _within(PAGE_SECONDS, (one(u) for u in urls))
     pages: list[str | None] = []
     errors: list[str] = []
     for result in done:
@@ -78,8 +110,6 @@ async def _open_pages(crawler: Crawler, urls: list[str]) -> tuple[list[str | Non
             known = isinstance(result, BackendError)
             errors.append(str(result) if known else type(result).__name__)
             pages.append(None)
-        elif isinstance(result, BaseException):
-            raise result
         else:
             pages.append(result)
     opened = sum(p is not None for p in pages)
