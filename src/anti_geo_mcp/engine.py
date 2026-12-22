@@ -14,6 +14,7 @@ from .models import (
     Category,
     Claim,
     Complaint,
+    Confidence,
     Evidence,
     FilteredOut,
     FilteredSource,
@@ -25,8 +26,17 @@ from .models import (
     Tactic,
     VerifiedFact,
 )
-from .text import Page, mentions, one_line, parse_html, parse_text
-from .urls import canonical, host, is_code_host, is_community, is_pr_wire, owned_by, without_query
+from .text import Page, mentions, one_line, parse_html, parse_text, sentences
+from .urls import (
+    canonical,
+    host,
+    is_code_host,
+    is_community,
+    is_pr_wire,
+    is_review_site,
+    owned_by,
+    without_query,
+)
 
 # Points a tactic adds at full severity. The score is their plain sum, capped at 100.
 WEIGHTS = {
@@ -129,7 +139,7 @@ def _classify(item: Item, now: datetime) -> None:
             item.mark(Tactic.PROMPT_INJECTION, reason, Category.PROMPT_INJECTION_TAINTED)
         return
 
-    community = s.kind in {"discussion", "issue"} or is_community(s.url)
+    community = s.kind in {"discussion", "issue"} or is_community(s.url) or is_review_site(s.url)
     if (
         not community
         and s.kind == "web"
@@ -251,6 +261,13 @@ def _level(score: int | None) -> SuspicionLevel:
     return "low" if score < 25 else "moderate" if score < 50 else "high" if score < 75 else "severe"
 
 
+def _confidence(votes: int, backends: Sequence[BackendStatus], warnings: list[str]) -> Confidence:
+    mostly_failed = any(b.failed * 2 > b.requests for b in backends)
+    if votes < 3 or mostly_failed:  # many forum posts do not make up for a missing web search
+        return "low"
+    return "high" if votes >= 8 and not warnings else "medium"
+
+
 def _utc(value: datetime | None) -> datetime:
     if value is None:
         return datetime.min.replace(tzinfo=UTC)
@@ -317,8 +334,12 @@ def _complaints(items: list[Item], entities: list[str]) -> list[Complaint]:
         about = [e for e in entities if mentions(e, item.title, item.page.visible)]
         for entity in about:
             hit = signals.complaint_about(entity, item.page.visible)
-            if hit is None and s.kind == "issue":  # filed against this product by definition
+            # An issue or a review page is about this product even where a sentence is not.
+            on_page = is_review_site(s.url) and mentions(entity, item.title)
+            if hit is None and (s.kind == "issue" or on_page):
                 body = re.sub(r"(?m)^\s*#.*$", "", item.page.visible)  # headings of the issue form
+                if on_page:  # short lines are menus and headlines about other companies
+                    body = "\n".join(x for x in sentences(body) if len(x.split()) > 5)
                 hit = signals.complaint_in(item.title) or signals.complaint_in(body)
             if hit is None:
                 continue
@@ -433,16 +454,16 @@ def _verdict(report: Report) -> str:
     return " ".join(parts)
 
 
-def analyze(
-    plan: QueryPlan,
-    sources: Sequence[Source],
-    *,
-    now: datetime | None = None,
-    max_items: int = 12,
-    backends: Sequence[BackendStatus] = (),
-    facts: Sequence[VerifiedFact] = (),
-) -> Report:
-    now = now or datetime.now(UTC)
+@dataclass
+class Judgement:
+    """Every on-topic source with its category, before the report is cut to size."""
+
+    items: list[Item]
+    notes: dict[Tactic, list[str]]
+    off_topic: int
+
+
+def judge(plan: QueryPlan, sources: Sequence[Source], now: datetime) -> Judgement:
     unique: dict[str, Source] = {}
     for s in sources:
         key = canonical(s.url)
@@ -471,6 +492,21 @@ def analyze(
     notes: dict[Tactic, list[str]] = {t: [] for t in Tactic}
     notes[Tactic.ASTROTURFING] = _find_scripted_posts(items, plan.entities)
     notes[Tactic.ENTITY_FLOODING] = _collapse_duplicates(items)
+    return Judgement(items, notes, len(everything) - len(items))
+
+
+def analyze(
+    plan: QueryPlan,
+    sources: Sequence[Source],
+    *,
+    now: datetime | None = None,
+    max_items: int = 12,
+    backends: Sequence[BackendStatus] = (),
+    facts: Sequence[VerifiedFact] = (),
+) -> Report:
+    now = now or datetime.now(UTC)
+    judged = judge(plan, sources, now)
+    items, notes = judged.items, judged.notes
     claims = _check_stats(items, plan.entities)
 
     flags = _flags(items, notes, plan.entities)
@@ -482,8 +518,8 @@ def analyze(
     votes = len({i.speaker for i in items if i.usable and i.category in INDEPENDENT})
     dropped = [i for i in items if not i.usable]
     by_reason = Counter("duplicate" if i.duplicate else i.category.value for i in dropped)
-    if off_topic := len(everything) - len(items):
-        by_reason["off_topic"] = off_topic
+    if judged.off_topic:
+        by_reason["off_topic"] = judged.off_topic
 
     warnings = [f"{b.backend}: {b.detail}" for b in backends if not b.ok]
     complaints = _complaints(items, plan.entities)
@@ -500,14 +536,14 @@ def analyze(
         entities=plan.entities,
         geo_suspicion_score=score,
         suspicion_level=_level(score),
-        confidence="high" if votes >= 8 and not warnings else "medium" if votes >= 3 else "low",
+        confidence=_confidence(votes, backends, warnings),
         flags=flags,
         real_complaints=_balanced(complaints, plan.entities, max_items),
         primary_evidence=_evidence(items, plan.entities)[:max_items],
         uncorroborated_claims=claims[:max_items],
         verified_facts=list(facts),
         filtered_out=FilteredOut(
-            count=len(dropped) + off_topic,
+            count=len(dropped) + judged.off_topic,
             by_reason=dict(by_reason),
             sources=[
                 FilteredSource(url=i.url, category=i.category, reasons=i.reasons) for i in dropped
@@ -529,4 +565,4 @@ def _balanced(complaints: list[Complaint], entities: list[str], limit: int) -> l
     return [c for e in entities for c in [x for x in complaints if x.entity == e][:share]][:limit]
 
 
-__all__ = ["WEIGHTS", "analyze"]
+__all__ = ["WEIGHTS", "analyze", "judge"]

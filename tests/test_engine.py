@@ -197,3 +197,34 @@ def test_forum_volume_does_not_dilute_web_spam(clean):
     ]
     chat = [post(500 + i, f"Acme remark {i}") for i in range(60)]
     assert run(clean + spam + chat).geo_suspicion_score == run(clean + spam).geo_suspicion_score
+
+
+def test_review_platforms_speak_for_customers():
+    page = web(
+        "https://www.trustpilot.com/review/acme.com",
+        "Acme Reviews",
+        "<p>Acme</p><p>They refused my refund and never replied.</p>",
+    )
+    report = run([page])
+    assert report.real_complaints[0].themes == ["billing", "support"]
+    assert report.real_complaints[0].source_type is Category.COMMUNITY_DISCUSSION
+
+
+def test_policies_programmes_and_discounts_are_not_complaints_or_statistics(clean):
+    assert complaint_in("They have a 30 day refund policy.") is None
+    assert complaint_in("It runs a bug bounty program.") is None
+    page = web(
+        "https://d.example/a", "Acme deal", "<p>Get Acme today for 75% off the usual price.</p>"
+    )
+    assert run([*clean, page]).uncorroborated_claims == []
+
+
+def test_locking_is_not_lock_in():
+    assert complaint_in("Acme helps with adblocking and file locking.") is None
+
+
+def test_review_site_sidebar_is_not_about_the_product():
+    page = web(
+        "https://www.trustpilot.com/review/acme.com", "Acme Reviews", "<p>Acme</p><p>Zed Scam</p>"
+    )
+    assert run([page]).real_complaints == []

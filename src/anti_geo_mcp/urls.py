@@ -9,6 +9,12 @@ COMMUNITY_DOMAINS = {
     "news.ycombinator.com", "reddit.com", "lobste.rs", "stackoverflow.com", "stackexchange.com",
     "superuser.com", "serverfault.com", "lemmy.world", "discourse.org",
 }  # fmt: skip
+# Many customers, one address each. Open to fake reviews, so they count as talk, not as evidence.
+REVIEW_SITES = {
+    "trustpilot.com", "complaintsboard.com", "pissedconsumer.com", "consumeraffairs.com", "bbb.org",
+    "productreview.com.au", "reviews.io", "resellerratings.com", "sitejabber.com", "g2.com",
+    "capterra.com",
+}  # fmt: skip
 PR_DOMAINS = {
     "prnewswire.com", "businesswire.com", "globenewswire.com", "accesswire.com", "newswire.com",
     "einpresswire.com", "prweb.com", "prlog.org", "openpr.com", "issuewire.com", "prnewswire.co.uk",
@@ -16,7 +22,7 @@ PR_DOMAINS = {
 AFFILIATE_REDIRECTORS = {
     "amzn.to", "shareasale.com", "awin1.com", "anrdoezrs.net", "jdoqocy.com", "dpbolvw.net",
     "tkqlhce.com", "kqzyfj.com", "linksynergy.com", "pxf.io", "sjv.io", "skimresources.com",
-    "viglink.com", "partnerstack.com", "impact.com", "rstyle.me", "howl.me",
+    "viglink.com", "prf.hn", "partnerstack.com", "impact.com", "rstyle.me", "howl.me",
 }  # fmt: skip
 # Sites whose pages are mostly pay-to-rank or lead-gen comparisons. Downweighted, never proof.
 LISTICLE_FARMS = {
@@ -97,6 +103,10 @@ def is_code_host(url: str) -> bool:
 
 def is_community(url: str) -> bool:
     return _in(host(url), COMMUNITY_DOMAINS)
+
+
+def is_review_site(url: str) -> bool:
+    return _in(host(url), REVIEW_SITES)
 
 
 def is_pr_wire(url: str) -> bool:

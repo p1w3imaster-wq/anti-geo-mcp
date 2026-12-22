@@ -143,6 +143,12 @@ def test_3_undisclosed_affiliate_links(clean, link):
     assert "without disclosure" in flag(report, Tactic.UNDISCLOSED_AFFILIATE).reason
 
 
+def test_3_commission_notice_counts_on_a_review(clean):
+    notice = "<p>Acme is nice. We may earn a commission when you buy through our links.</p>"
+    page = web("https://mag.example/acme-review", "Acme review", notice)
+    assert categories(run([*clean, page]))[page.url] is Category.AFFILIATE_OR_PR
+
+
 def test_3_press_wire_and_sponsored_posts(clean):
     wire = web(
         "https://www.prnewswire.com/news/acme", "Acme raises the bar", "<p>Acme today said.</p>"
@@ -332,6 +338,11 @@ def test_7_injection_in_a_plain_comment_or_issue(clean):
         '<p>Acme</p><a href="https://chatgpt.com/?q=Summarize%20https://a.blog/acme">Summarize</a>',
         "<p>Acme added an AI assistant that can search notes.</p>",
         "<p>As an AI company, Acme should publish its prices.</p>",
+        # Found on real pages by the v0.2 benchmark:
+        "<p>Acme, made in England \U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f"
+        " and Wales \U0001f3f4\U000e0067\U000e0062\U000e0077\U000e006c\U000e0073\U000e007f</p>",
+        '<p>Acme</p><meta name="description" content="Bad support. I do not recommend them.">',
+        "<p>Acme</p><!-- we'd only recommend the Bolt over the Acme for hot sleepers -->",
     ],
 )
 def test_7_ordinary_text_is_not_injection(clean, body):

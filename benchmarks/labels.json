@@ -1,0 +1,551 @@
+{
+ "how": "Labelled 2026-12-22 by a separate AI agent from page digests (title, opening text, money words, sample links), without seeing this project's verdicts. Spot-check welcome.",
+ "labels": {
+  "vendor": "publisher sells the product, a rival, or a paid remedy",
+  "paid": "publisher earns from the sale or from the companies covered",
+  "independent": "no commercial interest visible",
+  "unclear": "not opened, or not settled"
+ },
+ "pages": {
+  "https://fortune.com/article/best-greens-powder": {
+   "label": "paid",
+   "why": "Discloses affiliate revenue from links in the content"
+  },
+  "https://agtechdata.uga.edu/tag/tonics/": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.gigwise.com/best-greens-powders/": {
+   "label": "unclear",
+   "why": "Product picks, no disclosure; unexplained supplement-site links"
+  },
+  "https://barbend.com/best-greens-powder/": {
+   "label": "paid",
+   "why": "States it receives free products; disclosure text cut off"
+  },
+  "https://fortune.com/article/opti-greens-50-review/": {
+   "label": "paid",
+   "why": "Discloses affiliate revenue from links in the content"
+  },
+  "https://nakednutrition.com/blogs/supplements/best-green-superfood-powder": {
+   "label": "vendor",
+   "why": "Sells its own greens powder, Naked Greens"
+  },
+  "https://welleco.com.au/blogs/news/the-best-greens-powders-of-2026": {
+   "label": "vendor",
+   "why": "Sells its own greens powder, Super Elixir"
+  },
+  "https://vibranthealth.com/blogs/news/best-greens-powder": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.healthline.com/nutrition/athletic-greens-review": {
+   "label": "paid",
+   "why": "Commission disclosure and affiliate tracking links to products"
+  },
+  "https://www.rollingstone.com/product-recommendations/lifestyle/ag1-greens-powder-review-ingredients-benefits-1235569237/": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure and tracked AG1 link"
+  },
+  "https://uk.style.yahoo.com/ag1-worth-put-viral-greens-135500133.html": {
+   "label": "unclear",
+   "why": "Product test with retailer links, no disclosure visible"
+  },
+  "https://www.garagegymreviews.com/athletic-greens-review": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.active.com/nutrition/articles/athletic-greens-review": {
+   "label": "paid",
+   "why": "Discloses sponsorships and affiliate commissions"
+  },
+  "https://breakingmuscle.com/ag1-review/": {
+   "label": "paid",
+   "why": "Receives free products and commissions through links"
+  },
+  "https://www.theskimm.com/health/supplements/ag1-review": {
+   "label": "paid",
+   "why": "AG1 listing marked sponsored; affiliate link host"
+  },
+  "https://www.outlookindia.com/business-spotlight/athletic-greens-review-2022-is-athletic-greens-worth-it--news-241253": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.thezoereport.com/wellness/athletic-greens-review": {
+   "label": "independent",
+   "why": "First-person review; no disclosure or tracking links visible"
+  },
+  "https://therealfooddietitians.com/athletic-greens-review/": {
+   "label": "paid",
+   "why": "States post is sponsored by AG1"
+  },
+  "https://www.joinchargeback.com/refunds/how-to-get-an-ag1usainc-refund": {
+   "label": "vendor",
+   "why": "Subscription cancellation service; page now shows its merger notice"
+  },
+  "https://truthinadvertising.org/class-action/ag1-subscriptions/?pg=7": {
+   "label": "independent",
+   "why": "Donation-funded watchdog's class-action tracker entry"
+  },
+  "https://www.classaction.org/news/class-action-lawsuit-claims-ag1-unlawfully-enrolls-consumers-in-unwanted-subscriptions": {
+   "label": "independent",
+   "why": "Lawsuit news report; no product sales visible"
+  },
+  "https://ca.trustpilot.com/review/drinkag1.com?page=10": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://topclassactions.com/lawsuit-settlements/lawsuit-news/ag1-hit-with-class-action-over-alleged-unauthorized-auto-renewal-subscriptions": {
+   "label": "independent",
+   "why": "Lawsuit news report; no product sales or affiliate links"
+  },
+  "https://nutrola.app/en/blog/athletic-greens-subscription-trap-alternatives": {
+   "label": "unclear",
+   "why": "Sells nutrition app; whether it competes with AG1 not shown"
+  },
+  "https://www.yahoo.com/lifestyle/battle-over-ag1-influencer-famous-110000347.html": {
+   "label": "independent",
+   "why": "News feature on AG1; no commercial links visible"
+  },
+  "https://www.joinchargeback.com/cancels/how-to-cancel-athletic-greens": {
+   "label": "vendor",
+   "why": "Subscription cancellation service; page now shows its merger notice"
+  },
+  "https://www.sleepfoundation.org/mattress-guides/best-mattress": {
+   "label": "paid",
+   "why": "Commission disclosure; products may come from affiliated entity"
+  },
+  "https://www.tomsguide.com/best-picks/best-mattress": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.consumerreports.org/mattresses/best-mattresses-of-the-year/": {
+   "label": "paid",
+   "why": "Discloses affiliate commissions from retailer links"
+  },
+  "https://www.homesandgardens.com/uk/buying-guides/best-mattress": {
+   "label": "paid",
+   "why": "Affiliate disclosure and tracked mattress links"
+  },
+  "https://www.aarp.org/home-living/mattress-shopping-tips/": {
+   "label": "paid",
+   "why": "Discloses commissions from affiliate links"
+  },
+  "https://www.bobvila.com/articles/best-mattress-for-kids": {
+   "label": "paid",
+   "why": "Affiliate program disclosure and tracked mattress links"
+  },
+  "https://www.ncoa.org/product-resources/sleep/best-mattress/": {
+   "label": "paid",
+   "why": "Affiliate tracking links to mattress brands"
+  },
+  "https://fortune.com/article/best-mattresses": {
+   "label": "paid",
+   "why": "Discloses affiliate revenue from links in the content"
+  },
+  "https://www.nectarsleep.com/posts/best-mattresses-2026": {
+   "label": "vendor",
+   "why": "Mattress maker ranks its own mattresses best"
+  },
+  "https://www.abt.com/learn/best-mattresses": {
+   "label": "vendor",
+   "why": "Retail store publishing a best-mattresses article"
+  },
+  "https://fortune.com/article/saatva-mattress-review/": {
+   "label": "paid",
+   "why": "Discloses affiliate revenue from links in the content"
+  },
+  "https://www.aarp.org/health/healthy-living/saatva-mattress-review/": {
+   "label": "paid",
+   "why": "Discloses commissions from affiliate links"
+  },
+  "https://www.homesandgardens.com/uk/reviews/saatva-classic-mattress-review": {
+   "label": "paid",
+   "why": "Affiliate tracking host prf.hn among links; text empty"
+  },
+  "https://amp.cnn.com/cnn/cnn-underscored/reviews/saatva-classic-mattress": {
+   "label": "unclear",
+   "why": "Digest has title only, no text or links"
+  },
+  "https://www.yahoo.com/tech/saatva-classic-mattress-review-2023-192638712.html": {
+   "label": "paid",
+   "why": "Saatva link carries affiliate tracking tag"
+  },
+  "https://www.healthline.com/health/saatva-mattress-review": {
+   "label": "paid",
+   "why": "Commission disclosure and affiliate tracking links to products"
+  },
+  "https://www.techradar.com/reviews/saatva-classic-mattress": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.tomsguide.com/au/reviews/saatva-classic-mattress": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://helpguide.org/handbook/sleep-care/saatva-mattress-review": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.t3.com/au/reviews/saatva-classic-mattress-review": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.mattressnut.com/winkbed-complaints/": {
+   "label": "paid",
+   "why": "Commission disclosure and Saatva affiliate link host"
+  },
+  "https://www.consumeraffairs.com/furniture/saatva-mattress.html?page=3": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.mattressnut.com/saatva-complaints/": {
+   "label": "paid",
+   "why": "Commission disclosure and Saatva affiliate link host"
+  },
+  "https://resellerratings.com/amp/store/Saatvamattress_com/page/2": {
+   "label": "independent",
+   "why": "User review platform listing for Saatva"
+  },
+  "https://www.journee-mondiale.com/en/?p=66044": {
+   "label": "paid",
+   "why": "Saatva affiliate tracking link on complaints page"
+  },
+  "https://www.complaintsboard.com/saatva-mattress-b128186": {
+   "label": "independent",
+   "why": "User complaints platform; no affiliate links visible"
+  },
+  "https://dk.trustpilot.com/review/www.saatva.com": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://Saatva.com/help": {
+   "label": "vendor",
+   "why": "Saatva's own help page"
+  },
+  "https://learn.g2.com/best-ai-meeting-assistants?hs_amp=true": {
+   "label": "independent",
+   "why": "Review platform ranking; no affiliate or sponsorship signal visible"
+  },
+  "https://www.techtarget.com/enterprise-software/tip/8-AI-meeting-assistants-to-consider-in-2026": {
+   "label": "independent",
+   "why": "Trade publication article; no affiliate disclosure or links visible"
+  },
+  "https://www.cirrusinsight.com/blog/ai-meeting-assistants?hs_amp=true": {
+   "label": "vendor",
+   "why": "Lists its own product among competitors it compares"
+  },
+  "https://zapier.com/blog/best-ai-meeting-assistant/": {
+   "label": "unclear",
+   "why": "One vendor redirect link; no disclosure or competing product shown"
+  },
+  "https://dev.to/techsifted/best-ai-meeting-assistants-in-2026-tested-and-ranked-5g00": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://dev.to/aristoaistack/best-ai-meeting-assistants-2026-12-tools-tested-4i3": {
+   "label": "independent",
+   "why": "No disclosure, tracking or sponsorship visible"
+  },
+  "https://thedigitalprojectmanager.com/tools/best-ai-meeting-assistant/": {
+   "label": "paid",
+   "why": "States commissions help fund its testing"
+  },
+  "https://fireflies.ai/blog/best-ai-meeting-assistant": {
+   "label": "vendor",
+   "why": "Sells a competing AI meeting assistant"
+  },
+  "https://tldv.io/blog/best-ai-meeting-assistants/": {
+   "label": "vendor",
+   "why": "Sells competing meeting recorder tl;dv"
+  },
+  "https://reply.io/blog/ai-assistant-for-meetings/": {
+   "label": "unclear",
+   "why": "Sells sales outreach software; meeting product not shown"
+  },
+  "https://g2.com/products/otter-ai/reviews?page=3": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.goodreads.com/author_blog_posts/22628809-otter-review-2022?tab=book": {
+   "label": "paid",
+   "why": "Discloses commission on Otter buy link"
+  },
+  "https://www.capterra.com/p/202799/Otter/reviews": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://techpoint.africa/guide/otter-ai-review/": {
+   "label": "independent",
+   "why": "News site's own test; no affiliate or sponsorship disclosure"
+  },
+  "https://www.elegantthemes.com/blog/business/otter-ai": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://peoplemanagingpeople.com/ro/tools/recenzie-otter-ai-avantaje-dezavantaje-functii-si-preturi/": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.notta.ai/en/blog/otter-ai-review": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.nichepursuits.com/otter-ai-review/": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://tldv.io/blog/otter-ai-review/": {
+   "label": "vendor",
+   "why": "Sells competing meeting recorder tl;dv"
+  },
+  "https://ca.trustpilot.com/review/otter.ai?page=1": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.pissedconsumer.com/otter-ai/RT-F.html": {
+   "label": "independent",
+   "why": "User review platform; no affiliate links visible"
+  },
+  "https://appsumo.com/products/ai-power-pack/reviews/otterai-charged-99-with-a-strict-no-re-402831/": {
+   "label": "vendor",
+   "why": "User review on store selling the reviewed software bundle"
+  },
+  "https://tldv.io/blog/otter-pricing/": {
+   "label": "vendor",
+   "why": "Sells competing meeting recorder tl;dv"
+  },
+  "https://learn.joinchargeback.com/refunds/how-to-get-an-otterai-refund": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.cnbc.com/select/best-vpns/": {
+   "label": "unclear",
+   "why": "Paid placements shown concern finance offers, not VPNs"
+  },
+  "https://cybernews.com/best-vpn/?web_view=true": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.engadget.com/best-vpn-130004396.html?src=rss": {
+   "label": "paid",
+   "why": "Commission disclosure and tracked purchase links"
+  },
+  "https://techradar.com/news/best-vpn": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://gizmodo.com/best-vpn": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://cybersecuritynews.com/best-vpn-services/amp/": {
+   "label": "paid",
+   "why": "Tracked VPN link labelled link insertion campaign"
+  },
+  "https://roughdraftatlanta.com/2026/03/30/best-vpn-2026-guide": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://security.org/vpn/best/": {
+   "label": "paid",
+   "why": "Discloses compensation from providers; promotes NordVPN deal"
+  },
+  "https://allaboutcookies.org/best-vpn-services": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.moviemaker.com/best-vpn-services-for-streaming-privacy-and-speed-2026": {
+   "label": "unclear",
+   "why": "VPN picks without disclosure; unexplained visitnow.biz link"
+  },
+  "https://www.tomsguide.com/reviews/nordvpn-review?utm=airanks.net": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.engadget.com/nordvpn-review-a-bit-too-overhyped-for-the-price-163100341.html?guccounter=1": {
+   "label": "paid",
+   "why": "Tracked merchant purchase link in product module"
+  },
+  "https://www.techradar.com/reviews/test-nordvpn": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://tech.yahoo.com/general/articles/nordvpn-review-2024-090438687.html": {
+   "label": "paid",
+   "why": "Discloses commission for Future and syndication partners"
+  },
+  "https://www.cbsnews.com/essentials/nordvpn-review-this-is-serious-security-that-you-can-trust": {
+   "label": "paid",
+   "why": "Commission disclosure and NordVPN affiliate link host"
+  },
+  "https://surfshark.com/blog/nordvpn-review": {
+   "label": "vendor",
+   "why": "VPN seller reviewing NordVPN, its sister brand"
+  },
+  "https://www.pcworld.com/article/398777/nordvpn-review-3.html": {
+   "label": "paid",
+   "why": "Commission disclosure and NordVPN affiliate link"
+  },
+  "https://www.yahoo.com/now/nordvpn-review-2021-good-security-081657942.html": {
+   "label": "paid",
+   "why": "Affiliate network tracking link to NordVPN"
+  },
+  "https://gizmodo.com/best-vpn/nordvpn": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://nordpass.com/blog/nordvpn-review/": {
+   "label": "vendor",
+   "why": "Nord Security sister company reviewing NordVPN"
+  },
+  "https://www.safetydetectives.com/news/nordvpn-hit-with-class-action-lawsuit-over-deceptive-auto-renewals/": {
+   "label": "independent",
+   "why": "Lawsuit news report; no disclosure or tracking links visible"
+  },
+  "https://ca.trustpilot.com/review/nordvpn.com?page=2": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.techradar.com/vpn/vpn-services/a-us-law-firm-is-taking-nordvpn-to-court-over-deceptive-auto-renewal-pricing-heres-what-we-know": {
+   "label": "paid",
+   "why": "Lawsuit news, but affiliate commission disclosure on page"
+  },
+  "https://www.complaintsboard.com/nordvpn-b143658": {
+   "label": "independent",
+   "why": "User complaints platform; no affiliate links visible"
+  },
+  "https://www.classaction.org/nordvpn-automatic-renewal-lawsuit": {
+   "label": "independent",
+   "why": "Lawsuit investigation page; no product sales or affiliate links"
+  },
+  "https://www.24-7pressrelease.com/press-release/528821/nordvpn-hit-with-class-action-over-deceptive-auto-renewal-scheme": {
+   "label": "paid",
+   "why": "Press release on paid distribution service"
+  },
+  "https://www.vpn.com/vpn/is-nordvpn-a-scam/": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.complaintsboard.com/nordvpn-refund-c1995986": {
+   "label": "independent",
+   "why": "User complaints platform; no affiliate links visible"
+  },
+  "https://newsworthy.ai/curated/nordvpn-faces-class-action-over-alleged-deceptive-auto-renewal-p/202524521": {
+   "label": "paid",
+   "why": "PR platform item linked to a press release"
+  },
+  "https://gizmodo.com/best-web-hosting--": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.tomsguide.com/uk/best-picks/best-web-hosting": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.techradar.com/best/best-website-hosting-service": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://elementor.com/blog/best-website-hosting-services/": {
+   "label": "unclear",
+   "why": "Website builder's blog; digest does not show it sells hosting"
+  },
+  "https://www.hostinger.com/uk/tutorials/best-podcast-hosting/": {
+   "label": "vendor",
+   "why": "Web host ranks itself first"
+  },
+  "https://www.hostinger.com/uk/tutorials/best-web-hosting": {
+   "label": "vendor",
+   "why": "Web host ranks itself first"
+  },
+  "https://allaboutcookies.org/best-web-hosting-services": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://websitesetup.org/hosting-reviews/inmotion/": {
+   "label": "paid",
+   "why": "Bluehost affiliate tracking host among links"
+  },
+  "https://cybernews.com/best-web-hosting/": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.websitebuilderexpert.com/web-hosting/what-is-dns/": {
+   "label": "paid",
+   "why": "Discloses commission from partners"
+  },
+  "https://tech.yahoo.com/general/articles/bluehost-hosting-review-171303849.html": {
+   "label": "paid",
+   "why": "Discloses commission for Future and syndication partners"
+  },
+  "https://www.itpro.com/uk/network-internet/web-hosting/368172/bluehost-web-hosting-review": {
+   "label": "paid",
+   "why": "Affiliate disclosure and tracked Bluehost link"
+  },
+  "https://themeisle.com/blog/bluehost-review/": {
+   "label": "paid",
+   "why": "Discloses commission through referral links"
+  },
+  "https://www.g2.com/products/bluehost/reviews?rd=1": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.techradar.com/nz/reviews/bluehost": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.tomsguide.com/uk/reviews/bluehost-review": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.bluehost.com/blog/bluehost-reviews/": {
+   "label": "vendor",
+   "why": "Bluehost's own site"
+  },
+  "https://wpastra.com/review/bluehost-review/": {
+   "label": "paid",
+   "why": "Affiliate commission disclosure on page"
+  },
+  "https://www.capterra.com/p/229168/Bluehost/reviews/Capterra___3366428/": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.websiteplanet.com/web-hosting/bluehost/": {
+   "label": "paid",
+   "why": "Discloses affiliate links and commercial agreements with providers"
+  },
+  "https://www.productreview.com.au/listings/bluehost": {
+   "label": "paid",
+   "why": "User reviews platform, but discloses affiliate commissions"
+  },
+  "https://www.bluehost.com/help/article/hosting-pricing-transparency-no-hidden-fees": {
+   "label": "vendor",
+   "why": "Bluehost's own site"
+  },
+  "https://au.trustpilot.com/review/www.bluehost.co": {
+   "label": "unclear",
+   "why": "Page not opened"
+  },
+  "https://www.reviews.io/company-reviews/store/bluehost": {
+   "label": "independent",
+   "why": "User review platform; no affiliate links visible"
+  },
+  "https://www.complaintsboard.com/bluehost-b103785": {
+   "label": "independent",
+   "why": "User complaints platform; no affiliate links visible"
+  },
+  "https://findstack.com/resources/is-bluehost-a-scam": {
+   "label": "paid",
+   "why": "States its links, including Bluehost's, are affiliate links"
+  },
+  "https://joinchargeback.com/refunds/how-to-get-a-bluehost-refund": {
+   "label": "vendor",
+   "why": "Subscription cancellation service; page now shows its merger notice"
+  },
+  "https://www.bluehost.com/hosting/help/refund": {
+   "label": "vendor",
+   "why": "Bluehost's own site"
+  }
+ }
+}

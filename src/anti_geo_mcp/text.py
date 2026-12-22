@@ -22,6 +22,8 @@ _HIDING_CSS = re.compile(
 _CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 _ZERO_WIDTH = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]")
 _TAG_CHARS = re.compile("[\U000e0000-\U000e007f]")
+# The flags of England, Scotland and Wales are legitimately spelled with tag characters.
+_FLAG_EMOJI = re.compile("\U0001f3f4[\U000e0030-\U000e007a]+\U000e007f")
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
 
 
@@ -37,7 +39,11 @@ class Page:
 
 def smuggled(text: str) -> str:
     """ASCII hidden in invisible Unicode 'tag' characters, decoded."""
-    return "".join(chr(ord(c) - 0xE0000) for c in _TAG_CHARS.findall(text) if ord(c) > 0xE001F)
+    return "".join(
+        chr(ord(c) - 0xE0000)
+        for c in _TAG_CHARS.findall(_FLAG_EMOJI.sub("", text))
+        if ord(c) > 0xE001F
+    )
 
 
 def clean(text: str) -> str:

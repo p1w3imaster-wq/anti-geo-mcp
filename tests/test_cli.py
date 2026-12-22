@@ -11,8 +11,8 @@ from anti_geo_mcp.server import server
 def calls(monkeypatch, clean):
     seen = []
 
-    async def fake(query, category, max_sources):
-        seen.append((query, category, max_sources))
+    async def fake(query, category, max_sources, crawler):
+        seen.append((query, category, max_sources, crawler))
         return run(clean)
 
     monkeypatch.setattr(cli, "verify", fake)
@@ -29,14 +29,26 @@ def test_no_arguments_starts_the_server(monkeypatch, calls):
 def test_verify_prints_a_readable_report(calls, capsys):
     cli.main(["verify", "Acme"])
     out = capsys.readouterr().out
-    assert calls == [("Acme", "general", 12)]
+    assert calls == [("Acme", "general", 12, None)]
     assert "Complaints" in out and "https://news.ycombinator.com/item?id=1" in out
     assert "[vendor] Acme pricing" in out and "[independent] Measuring Acme" in out
 
 
 def test_verify_json_and_options(calls, capsys):
-    cli.main(["verify", "Acme", "--category", "headphones", "--max-sources", "3", "--json"])
-    assert calls == [("Acme", "headphones", 3)]
+    cli.main(
+        [
+            "verify",
+            "Acme",
+            "--category",
+            "headphones",
+            "--max-sources",
+            "3",
+            "--crawler",
+            "mine",
+            "--json",
+        ]
+    )
+    assert calls == [("Acme", "headphones", 3, "mine")]
     assert json.loads(capsys.readouterr().out)["entities"] == ["Acme"]
 
 

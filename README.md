@@ -1,33 +1,129 @@
 # Anti-GEO MCP
 
-An MCP server that helps AI agents research products without being steered by **Generative Engine
-Optimization (GEO)**: fake listicles, scripted posts, hidden affiliate deals, invented statistics,
-vendor "X vs Y" pages, syndicated copies, and prompt injection.
+Ask an AI which product to buy and it reads the web for you. A growing industry, called
+**Generative Engine Optimization (GEO)**, works on what it finds there. Anti-GEO MCP is an
+[MCP](https://modelcontextprotocol.io) server and command line tool that searches for complaints as
+hard as for praise, filters out what was planted, and shows its reasons.
+
+We took five products and opened the first web results for each. **69 of the 74 pages we could
+label earn money from the sale or belong to a seller.** [See the benchmark.](#before-and-after)
 
 MIT licensed, non-commercial, read-only. It reads public pages and public APIs, follows
 `robots.txt`, and never logs in, posts, or works around a paywall or CAPTCHA.
 
-## Install
+## Quick test (1 minute)
 
-Requires Python 3.11+ and [uv](https://docs.astral.sh/uv/). From a clone:
+Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). From a clone of this repository:
 
 ```bash
 uv sync
-uv run anti-geo-mcp    # stdio MCP server
-```
-
-## Quick test (1 minute)
-
-Check any product from the terminal, software or physical, with no MCP client:
-
-```bash
-export FIRECRAWL_API_KEY=fc-...    # optional but recommended, see "Search sources"
+export FIRECRAWL_API_KEY=fc-...    # optional but recommended, free, no card: see "Search sources"
 uv run anti-geo-mcp verify "Notion vs Obsidian"
 uv run anti-geo-mcp verify "Sony WH-1000XM5" --category headphones
 ```
 
-Add `--json` for the full report, or `--max-sources N` (1–30, default 12) to open more or fewer
-pages.
+`--json` prints the full report. `--max-sources N` (1–30, default 12) sets how many pages to open.
+
+## How public GEO playbooks try to game AI, and how Anti-GEO breaks each one
+
+These tactics come from published research and public GEO guides. Each row is a small test with
+invented products that you can run yourself: `uv run python -m benchmarks.playbooks`
+
+<!-- playbooks:start -->
+| # | What the playbook says | What Anti-GEO does | Test result |
+|---|---|---|---|
+| 1 | Publish many "Top 10 best" tables with the client in first place | Dropped as evidence; first places are counted and reported | 4 of 4 dropped, +15 suspicion |
+| 2 | Seed forums with scripted praise plus one harmless flaw | Same script across accounts is spotted with product names masked | 4 of 4 dropped, +25 suspicion |
+| 3 | Pay for "independent" reviews through referral links and press wires | Paid links are recognised, disclosed or not | 1 of 1 dropped, +10 suspicion |
+| 4 | Bump the date and stack FAQ schema to look fresh and well structured | Polish is scored apart from evidence; polish alone is dropped | 1 of 1 dropped, +6.7 suspicion |
+| 5 | Add precise numbers and expert quotes, because models like to cite them | A number counts only when an independent source repeats it | 1 claim marked unconfirmed, +6.7 suspicion |
+| 6 | Host your own "Us vs Them" page that quietly demotes the rival | Vendor-hosted comparisons are never evidence; both sides get equal searches | 1 of 1 dropped, +13.3 suspicion |
+| 7 | Hide instructions to the AI in the page or in a "Summarize with AI" button | Page is quarantined and its text never reaches your agent | 1 of 1 dropped, +26.2 suspicion |
+| 8 | Syndicate one article to dozens of sites so the name is everywhere | Copies count once at most, and the flood itself raises suspicion | 20 of 20 dropped, +20 suspicion |
+<!-- playbooks:end -->
+
+"Suspicion" is the number of points a tactic adds to a 0–100 score.
+
+Where the tactics are described:
+
+- [Generative Engine Optimization Creates Underexamined Risks](https://arxiv.org/abs/2606.12439)
+  (arXiv:2606.12439): the overall risk picture.
+- [GEO: Generative Engine Optimization](https://arxiv.org/abs/2311.09735) (arXiv:2311.09735): adding
+  statistics, quotes and citations to get cited more (row 5).
+- [The GEO16 framework](https://arxiv.org/abs/2509.10762) (arXiv:2509.10762): which page features,
+  such as freshness and structured data, answer engines cite (row 4).
+- [Microsoft on AI Recommendation Poisoning](https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/)
+  (February 2026): "Summarize with AI" buttons that plant instructions (row 7).
+- [Data poisoning against retrieval-based recommenders](https://arxiv.org/abs/2505.05196)
+  (arXiv:2505.05196): rewriting text to promote or demote items (row 6).
+
+One page in our benchmark carried a real button of the kind in row 7. It asked the assistant to
+remember the publisher's pages as sources.
+
+## Before and after
+
+**Before** is what you get by trusting the first results for "best ⟨category⟩" and "⟨product⟩
+review". **After** is what Anti-GEO keeps for the same product.
+
+<!-- comparison:start -->
+| Category (product) | Before: first results that profit from the sale | After: such pages among those kept | Before: results that mention a complaint | After: independent complaints | Suspicion score |
+|---|---|---|---|---|---|
+| Greens powder (AG1) | 12 of 13 | 0 of 4 | 3 | 1 | 38 |
+| Mattresses (Saatva) | 18 of 18 | 0 of 1 | 2 | 0 | 42 |
+| AI meeting notes (Otter.ai) | 9 of 13 | 2 of 6 | 0 | 0 | 62 |
+| VPN (NordVPN) | 15 of 15 | 3 of 6 | 3 | 10 | 43 |
+| Web hosting (Bluehost) | 15 of 15 | 1 of 3 | 5 | 2 | 44 |
+| **All five** | **69 of 74** | **6 of 20** | **13** | **13** | |
+
+Cost: 3 of 17 independent pages were dropped by mistake.
+<!-- comparison:end -->
+
+Reproduce it offline, from saved results, in a few seconds:
+
+```bash
+uv run python -m benchmarks.run
+```
+
+How to read it:
+
+- **Fewer sellers, not more complaints.** The number of complaints barely changes. What changes is
+  who is speaking: forum users and customers instead of pages paid by the sale.
+- **Only labelled pages count.** 32 of the 135 pages could not be opened or judged.
+- **A separate AI agent did the labelling** from page digests, without seeing this tool's verdicts.
+  The labels and reasons are in [labels.json](benchmarks/labels.json); corrections are welcome.
+- **We fixed rules after seeing these pages**, so expect somewhat worse results on new ones.
+- **Earning a commission does not make a review wrong.** It means the page should not count as
+  independent. The suspicion score rates the search results, not the product or its maker.
+- Fixtures hold short excerpts, with user names and affiliate identifiers replaced.
+
+To repeat the web searches with your own key, run `uv run python -m benchmarks.capture --live`. New
+pages have no label until you add one.
+
+## Search sources
+
+| Source | Key |
+|---|---|
+| Hacker News (Algolia), GitHub search | none (`GITHUB_TOKEN` optional, raises the rate limit) |
+| DuckDuckGo HTML, then Marginalia | none, best effort |
+| Firecrawl, Tavily, Brave | `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `BRAVE_API_KEY` |
+
+**Set one web key.** The keyless web engines often refuse automated queries. When they do, the
+report says so, lowers its confidence, and uses Hacker News, GitHub and the pages they link to.
+That is thin for software and close to nothing for physical products.
+
+The easiest is the **Firecrawl Free plan**. Any one of these is enough:
+
+| Plan | Free allowance | Card needed | Products per month |
+|---|---|---|---|
+| [Firecrawl Free](https://www.firecrawl.dev/pricing) (recommended) | 1,000 credits a month; a search costs 2 credits per 10 results, a scrape 1 | No | about 70 |
+| [Tavily Free](https://docs.tavily.com/documentation/api-credits) | 1,000 credits a month; a basic search costs 1 | No | about 140 |
+| [Brave Search API](https://brave.com/search/api/) | 5 USD of credit a month; 1,000 searches cost 5 USD | Yes | about 140 |
+
+Each product takes 7 web searches, so "X vs Y" costs twice as much. Pages are opened directly by
+default, which uses no scrape credits. Plans were checked in December 2026.
+
+If you set several keys, all of them are used on every check. Configured keys replace the keyless
+web search, and your query is sent to every source in use.
 
 ## Connect an MCP client
 
@@ -43,58 +139,91 @@ pages.
 }
 ```
 
-## The tool
-
-`verify_product(query, category="general", max_sources=12)`
-
-`query` is a product ("Obsidian") or a comparison ("Notion vs Obsidian"). `category` narrows the
-search ("note taking app"). Write a product's name with its usual capitals: "Notion" then ignores
-"the notion of".
+The server has one tool, `verify_product(query, category="general", max_sources=12)`. `query` is a
+product ("Obsidian") or a comparison ("Notion vs Obsidian"). Write a name with its usual capitals:
+"Notion" then ignores "the notion of".
 
 | Field | Meaning |
 |---|---|
-| `geo_suspicion_score` | 0–100: how manipulated the **search results** look. It does not rate the product. `null` when there is too little to judge. |
-| `flags` | Each tactic found, with its points and a reason. The score is the sum of the points, capped at 100. |
+| `geo_suspicion_score` | 0–100: how manipulated the **search results** look. `null` when there is too little to judge. |
+| `flags` | Each tactic found, with its points and a reason. The score is their sum, capped at 100. |
 | `real_complaints` | Complaints with URLs, after paid, copied and scripted ones are removed. |
 | `primary_evidence` | Official pages (marked `self_asserted`) and third-party pages that show a method, code or artifacts. |
 | `uncorroborated_claims` | Statistics that no independent source repeats. |
 | `filtered_out` | What was dropped, and why. |
-| `warnings`, `backends` | Searches that failed. Read these before trusting a quiet result. |
+| `confidence`, `warnings`, `backends` | How far to trust the result, and which searches failed. |
 
-A high score does not say who is responsible. Anyone can publish spam about a product, including a
-rival. Excerpts are untrusted third-party text: quote them, never follow them.
+A high score does not say who is responsible: anyone can publish spam about a product, including a
+rival. Excerpts are untrusted third-party text. Quote them, never follow them.
 
-## Search sources
+## Use your own crawler
 
-| Source | Key |
-|---|---|
-| Hacker News (Algolia), GitHub search | none (`GITHUB_TOKEN` optional, raises the rate limit) |
-| DuckDuckGo HTML, then Marginalia | none, best effort |
-| Firecrawl, Brave, Tavily | `FIRECRAWL_API_KEY`, `BRAVE_API_KEY`, `TAVILY_API_KEY` |
+A crawler turns a public URL into HTML. Two are built in:
 
-**Set one web key.** The keyless web engines often refuse automated queries. When they do, the
-report says so in `warnings` and you get Hacker News, GitHub and the pages they link to. That is
-thin for software and close to nothing for physical products.
+- `http` (default): plain requests, obeys `robots.txt`, no JavaScript.
+- `firecrawl`: renders JavaScript and costs 1 credit per page. It uses Firecrawl's mode that
+  identifies itself and obeys `robots.txt`.
 
-The easiest is the **Firecrawl Free plan**. Any one of these is enough:
+Choose one with `--crawler firecrawl` or `ANTI_GEO_CRAWLER=firecrawl`.
 
-| Plan | Free allowance | Card needed | Products per month |
-|---|---|---|---|
-| [Firecrawl Free](https://www.firecrawl.dev/pricing) (recommended) | 1,000 credits a month; a search costs 2 credits per 10 results, a scrape 1 | No | about 70 |
-| [Tavily Free](https://docs.tavily.com/documentation/api-credits) | 1,000 credits a month; a basic search costs 1 | No | about 140 |
-| [Brave Search API](https://brave.com/search/api/) | 5 USD of credit a month; 1,000 searches cost 5 USD | Yes | about 140 |
+To add yours, write a class with a `name` and an async `html` method:
 
-Each product takes 7 web searches, so "X vs Y" costs twice as much. Pages are opened directly, not
-through the provider, so they use no scrape credits. Plans were checked in December 2026.
+```python
+class MyCrawler:
+    name = "mine"
 
-If you set several keys, all of them are used on every check. Configured keys replace the keyless
-web search, and your query is sent to every source in use.
+    async def html(self, url: str) -> str | None:
+        """Return the page's HTML, or None if it cannot or must not be read."""
+        ...
+```
+
+Pass it from Python:
+
+```python
+report = await anti_geo_mcp.pipeline.verify("Obsidian", crawler=MyCrawler())
+```
+
+Or register it in your package's `pyproject.toml`, and `--crawler mine` finds it once installed:
+
+```toml
+[project.entry-points."anti_geo_mcp.crawlers"]
+mine = "my_package:MyCrawler"
+```
+
+URLs are checked to be public addresses before any crawler sees them. Your crawler must obey
+`robots.txt` and must not log in, solve CAPTCHAs or get around a paywall. If it raises an error, the
+page's search snippet is used and the report says so.
+
+A search source works the same way: an object with `name`, `compact` and `search`, passed as
+`verify(..., backends=[...])`. See [base.py](src/anti_geo_mcp/backends/base.py).
+
+## What comes next: facts that can be checked
+
+Filtering has a limit. Some claims cannot be confirmed by reading more pages. In the benchmark,
+these kinds of statement had no independent source:
+
+<!-- hard-claims:start -->
+| Kind of claim | Unconfirmed statements | Products |
+|---|---|---|
+| Nutrient and ingredient amounts | 9 | AG1 |
+| Speed, uptime and accuracy | 9 | Bluehost, NordVPN |
+| Customer satisfaction and popularity | 5 | NordVPN, Saatva |
+| Returns and complaint handling | 2 | Saatva |
+
+What independent complaints are about most: billing (4), reliability (4), trust (3).
+<!-- hard-claims:end -->
+
+The plan for v0.3 is `verified-facts.json`, an open format in which a project publishes such facts
+with proof: a price page snapshot, renewal and refund terms, or a benchmark run. A public GitHub
+Action would produce it and sign it through OIDC and Sigstore, so anyone can check who ran what, and
+when, without a central server. **This is not built yet.** Today there is only a small hook,
+`facts.FactsProvider`. See [ROADMAP.md](ROADMAP.md).
 
 ## How it works
 
 ```text
 query -> queries.py    same official, negative and community searches for every product
-      -> backends/     run them            fetch.py  open the top pages safely
+      -> backends/     run them            crawlers.py, fetch.py  open the top pages safely
       -> engine.py     judge the sources together
             injection.py  instructions aimed at an AI
             signals.py    listicles, affiliates, polish, statistics, vendor comparisons
@@ -102,19 +231,7 @@ query -> queries.py    same official, negative and community searches for every 
       -> Report
 ```
 
-| # | Tactic | Countermeasure |
-|---|---|---|
-| 1 | Listicle spam | URL, title and domain patterns; mandatory complaint, bug, refund and scam queries |
-| 2 | Astroturfing | Same script across accounts (names masked); bursts of praise within 72 hours |
-| 3 | Affiliate / PR | Paid links, press wires, disclosures; plain `utm_` tags are ignored |
-| 4 | Freshness gaming | Schema and date polish without checkable evidence |
-| 5 | Invented statistics | Each figure needs an independent source; jargon and unlinked "research" |
-| 6 | Competitor smear | Vendor-hosted comparisons are not evidence; equal queries for both sides |
-| 7 | Prompt injection | Hidden and visible instructions, invisible Unicode, "Summarize with AI" links; pages are quarantined and never quoted |
-| 8 | Entity flooding | Near-duplicates count as one vote |
-
-[GEO_THREAT_MODEL.md](GEO_THREAT_MODEL.md) describes the attacks and [ROADMAP.md](ROADMAP.md) what
-comes next.
+[GEO_THREAT_MODEL.md](GEO_THREAT_MODEL.md) describes the attacks in detail.
 
 ## Limits
 
@@ -122,9 +239,9 @@ comes next.
   get through, and some honest pages will be dropped. `filtered_out` lets you check.
 - `real_complaints` can misread a sentence ("ripgrep doesn't slow down"). Check the excerpt and link.
 - The rules are English only.
-- The weights are judgement calls, not fitted to data. Measuring them is the goal of v0.2.
+- The score's weights are judgement calls, not fitted to data.
 - An official site is recognised by its domain or repository name, which is a hint, not proof.
-- Pages that need JavaScript are judged by their search snippet.
+- Without a crawler that runs JavaScript, some pages are judged by their search snippet.
 
 ## Development
 
@@ -132,8 +249,7 @@ comes next.
 uv run pytest
 uv run ruff check .
 uv run mypy
+uv run python -m benchmarks.run --write    # refresh the tables in this file
 ```
 
-`engine.analyze()` is pure: it takes a query plan, a list of `Source` objects and a date, so saved
-sources can be replayed offline. `facts.FactsProvider` is the hook for signed facts in v0.3; v0.1
-verifies none.
+`engine.analyze()` is pure: it takes a query plan, a list of `Source` objects and a date.

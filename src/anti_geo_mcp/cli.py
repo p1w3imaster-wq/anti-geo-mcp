@@ -33,6 +33,7 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument(
         "--max-sources", type=_sources, default=12, metavar="N", help=f"1-{MAX_SOURCES}, default 12"
     )
+    check.add_argument("--crawler", help="http (default), firecrawl, or an installed plug-in")
     check.add_argument("--json", action="store_true", help="print the full report as JSON")
     return parser
 
@@ -79,7 +80,9 @@ def main(argv: Sequence[str] | None = None) -> None:
         server.run()
         return
     try:
-        report = asyncio.run(verify(args.query, args.category, args.max_sources))
+        report = asyncio.run(
+            verify(args.query, args.category, args.max_sources, crawler=args.crawler)
+        )
     except ValueError as error:
         parser.error(str(error))
     print(report.model_dump_json(indent=2) if args.json else render(report))

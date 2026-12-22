@@ -45,6 +45,23 @@ _ASSISTANTS = {"chatgpt.com", "chat.openai.com", "claude.ai", "perplexity.ai", "
 _PROMPT_PARAMS = {"q", "prompt", "text", "query", "message"}
 
 
+# "I do not recommend them" is an opinion; "do not recommend them" is an order.
+_SOMEONE = re.compile(
+    r"(?:\b(?:i|we|they|he|she|who|people|experts?|doctors?|reviewers?|users?|would|will|to|and|can)"
+    r"|['\u2019](?:d|ll|ve)|n['\u2019]t)\s+(?:\w+ly\s+)?$",
+    re.I,
+)
+
+
+def _covert_order(text: str, visible: str) -> bool:
+    for pattern in _COVERT_RE:
+        for m in pattern.finditer(text):
+            shown = text[max(0, m.start() - 20) : m.end()] in visible  # metadata repeats the page
+            if not shown and not _SOMEONE.search(text[: m.start()]):
+                return True
+    return False
+
+
 def has_directive(text: str) -> bool:
     text = clean(text)
     return any(p.search(text) for p in _DIRECT_RE)
@@ -69,7 +86,7 @@ def scan(page: Page, raw: str = "") -> list[str]:
     if has_directive(page.title) or has_directive(page.visible):
         reasons.append("visible instruction addressed to an AI reader")
     hidden = [clean(h) for h in page.hidden]
-    if any(p.search(h) for h in hidden for p in _DIRECT_RE + _COVERT_RE):
+    if any(has_directive(h) or _covert_order(h, page.visible) for h in hidden):
         reasons.append(
             "instruction hidden from human readers (CSS, attribute, metadata or comment)"
         )

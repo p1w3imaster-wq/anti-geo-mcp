@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 
 Intent = Literal["official", "negative", "community"]
 Kind = Literal["web", "discussion", "issue", "repo"]
+Confidence = Literal["low", "medium", "high"]
 SuspicionLevel = Literal["insufficient_data", "low", "moderate", "high", "severe"]
 
 
@@ -119,6 +120,8 @@ class BackendStatus(BaseModel):
     backend: str
     ok: bool
     results: int = 0
+    requests: int = 0
+    failed: int = 0
     detail: str = ""
 
 
@@ -143,7 +146,7 @@ class Report(BaseModel):
         "Null when too few sources were found to judge.",
     )
     suspicion_level: SuspicionLevel
-    confidence: Literal["low", "medium", "high"]
+    confidence: Confidence
     flags: list[Flag] = Field(default_factory=list)
     real_complaints: list[Complaint] = Field(default_factory=list)
     primary_evidence: list[Evidence] = Field(default_factory=list)

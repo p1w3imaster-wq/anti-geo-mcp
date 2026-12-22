@@ -19,14 +19,14 @@ from .urls import (
 )
 
 COMPLAINT_THEMES = {
-    "billing": r"refund|hidden fees?|overcharg\w+|charged (?:me|us|twice)|price (?:hike|increase)"
+    "billing": r"refund(?! (?:policy|policies|period|window|guarantee))|hidden fees?|overcharg\w+|charged (?:me|us|twice)|price (?:hike|increase)"
     r"|cancel(?:l?ing|l?ation)? (?:my|the|a|was|is)|too expensive|surprise bill",
-    "reliability": r"\bbugs?\b|\bbuggy\b|crash(?:es|ed|ing)?|outages?|data loss|lost (?:my|our|all)"
+    "reliability": r"\bbugs?\b(?! bounty)|\bbuggy\b|crash(?:es|ed|ing)?|outages?|data loss|lost (?:my|our|all)"
     r"|broken|does(?:n't| not) work|stopped working|corrupt\w*|unreliable|\bfails?\b|regression",
     "performance": r"\bslow\b|sluggish|\blag(?:s|gy|ging)?\b|unusable|memory leak|high cpu|bloat\w*",
     "support": r"(?:no|terrible|awful|poor|bad|useless) (?:customer )?support|never (?:replied|responded)"
     r"|ignored my",
-    "lock-in or quitting": r"lock-?in|switched away|(?:stopped|quit) using|moved away|migrated (?:off|away)"
+    "lock-in or quitting": r"\block-?in\b|switched away|(?:stopped|quit) using|moved away|migrated (?:off|away)"
     r"|can(?:'t|not) export|regret",
     "trust": r"\bscam\w*|privacy (?:issue|concern|violation)|security (?:hole|issue|breach|flaw)"
     r"|vulnerab\w+|misleading|shady|dark patterns?",
@@ -55,6 +55,7 @@ _DISCLOSURE = re.compile(
     re.I,
 )
 _BOILERPLATE = re.compile(r"affiliate links?|affiliate commission|earn .{0,20}commission", re.I)
+_BUYING_ADVICE = re.compile(r"\breviews?\b|\bbest\b|\bvs\b|\bdeals?\b|\bworth\b|\btested\b", re.I)
 _DENIAL = re.compile(r"\b(?:no|not|never|without|aren't|isn't|zero)\b[^.]{0,20}$", re.I)
 _METHOD = re.compile(
     r"\b(?:we|i) (?:measured|benchmarked|tested|timed|ran|reproduced|profiled)\b|\bmethodology\b"
@@ -76,7 +77,7 @@ _CITED = re.compile(
     re.I,
 )
 _STAT = re.compile(
-    r"\b(?P<num>\d+(?:[.,]\d+)*)\s?(?P<unit>%|percent\b|x\b|×|times\b"
+    r"\b(?P<num>\d+(?:[.,]\d+)*)\s?(?P<unit>%(?! off\b)|percent\b(?! off\b)|x\b|×|times\b"
     r"|(?:million|billion)(?= (?:\w+ )?(?:users|customers|teams|downloads|companies)))",
     re.I,
 )
@@ -124,6 +125,14 @@ def is_praise(text: str) -> bool:
     return bool(_PRAISE.search(text))
 
 
+def is_disclosure(text: str) -> bool:
+    return bool(_DISCLOSURE.search(text) or _BOILERPLATE.search(text))
+
+
+def is_artifact(url: str) -> bool:
+    return bool(_ARTIFACT.search(url))
+
+
 def listicle_reasons(url: str, title: str) -> list[str]:
     reasons = []
     if is_listicle_farm(url):
@@ -140,6 +149,10 @@ def ranks_first(entity: str, page: Page) -> bool:
     return bool(re.search(pattern, page.visible, re.I))
 
 
+def _earns(text: str) -> bool:
+    return any(not _DENIAL.search(text[: m.start()]) for m in _BOILERPLATE.finditer(text))
+
+
 def affiliate_reasons(url: str, title: str, page: Page) -> list[str]:
     reasons = []
     if is_pr_wire(url):
@@ -154,7 +167,9 @@ def affiliate_reasons(url: str, title: str, page: Page) -> list[str]:
         reasons.append("affiliate links" if disclosed else "affiliate links without disclosure")
     elif disclosed:
         reasons.append("sponsorship or affiliate disclosure")
-    # A bare "we may earn a commission" is site-wide boilerplate: real only next to a paid link.
+    elif _BUYING_ADVICE.search(f"{title} {url}") and _earns(text):
+        # On a news story the same site-wide notice says nothing about the story.
+        reasons.append("buying advice on a site that earns commission")
     return reasons
 
 

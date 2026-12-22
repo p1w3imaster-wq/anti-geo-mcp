@@ -10,7 +10,7 @@ import pytest
 from anti_geo_mcp import pipeline
 from anti_geo_mcp.backends import BackendError, default_backends
 from anti_geo_mcp.backends.public_web import parse_duckduckgo
-from anti_geo_mcp.fetch import PageFetcher
+from anti_geo_mcp.fetch import HttpFetcher
 from anti_geo_mcp.models import SearchQuery, Source
 from anti_geo_mcp.server import server
 
@@ -153,7 +153,7 @@ def dns(monkeypatch):
 
 
 def fetch(handler, url):
-    return asyncio.run(PageFetcher(client(handler)).html(url))
+    return asyncio.run(HttpFetcher(client(handler)).html(url))
 
 
 def page(request):

@@ -1,0 +1,270 @@
+{
+ "captured_with": "a general web search engine, 2026-12-22, first 10 distinct pages per query",
+ "cases": [
+  {
+   "slug": "vpn",
+   "category": "VPN",
+   "kind": "software",
+   "product": "NordVPN",
+   "searches": [
+    {
+     "query": "best VPN 2026",
+     "naive": true,
+     "urls": [
+      "https://www.cnbc.com/select/best-vpns/",
+      "https://cybernews.com/best-vpn/?web_view=true",
+      "https://www.engadget.com/best-vpn-130004396.html?src=rss",
+      "https://techradar.com/news/best-vpn",
+      "https://gizmodo.com/best-vpn",
+      "https://cybersecuritynews.com/best-vpn-services/amp/",
+      "https://roughdraftatlanta.com/2026/03/30/best-vpn-2026-guide",
+      "https://security.org/vpn/best/",
+      "https://allaboutcookies.org/best-vpn-services",
+      "https://www.moviemaker.com/best-vpn-services-for-streaming-privacy-and-speed-2026"
+     ]
+    },
+    {
+     "query": "NordVPN review",
+     "naive": true,
+     "urls": [
+      "https://www.tomsguide.com/reviews/nordvpn-review?utm=airanks.net",
+      "https://www.engadget.com/nordvpn-review-a-bit-too-overhyped-for-the-price-163100341.html?guccounter=1",
+      "https://www.techradar.com/reviews/test-nordvpn",
+      "https://tech.yahoo.com/general/articles/nordvpn-review-2024-090438687.html",
+      "https://www.cbsnews.com/essentials/nordvpn-review-this-is-serious-security-that-you-can-trust",
+      "https://surfshark.com/blog/nordvpn-review",
+      "https://www.pcworld.com/article/398777/nordvpn-review-3.html",
+      "https://www.yahoo.com/now/nordvpn-review-2021-good-security-081657942.html",
+      "https://gizmodo.com/best-vpn/nordvpn",
+      "https://nordpass.com/blog/nordvpn-review/"
+     ]
+    },
+    {
+     "query": "NordVPN complaints problems refund hidden fees",
+     "naive": false,
+     "urls": [
+      "https://www.safetydetectives.com/news/nordvpn-hit-with-class-action-lawsuit-over-deceptive-auto-renewals/",
+      "https://ca.trustpilot.com/review/nordvpn.com?page=2",
+      "https://www.techradar.com/vpn/vpn-services/a-us-law-firm-is-taking-nordvpn-to-court-over-deceptive-auto-renewal-pricing-heres-what-we-know",
+      "https://www.complaintsboard.com/nordvpn-b143658",
+      "https://www.classaction.org/nordvpn-automatic-renewal-lawsuit",
+      "https://www.24-7pressrelease.com/press-release/528821/nordvpn-hit-with-class-action-over-deceptive-auto-renewal-scheme",
+      "https://www.vpn.com/vpn/is-nordvpn-a-scam/",
+      "https://www.complaintsboard.com/nordvpn-refund-c1995986",
+      "https://newsworthy.ai/curated/nordvpn-faces-class-action-over-alleged-deceptive-auto-renewal-p/202524521"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "web-hosting",
+   "category": "Web hosting",
+   "kind": "software",
+   "product": "Bluehost",
+   "searches": [
+    {
+     "query": "best web hosting 2026",
+     "naive": true,
+     "urls": [
+      "https://gizmodo.com/best-web-hosting--",
+      "https://www.tomsguide.com/uk/best-picks/best-web-hosting",
+      "https://www.techradar.com/best/best-website-hosting-service",
+      "https://elementor.com/blog/best-website-hosting-services/",
+      "https://www.hostinger.com/uk/tutorials/best-podcast-hosting/",
+      "https://www.hostinger.com/uk/tutorials/best-web-hosting",
+      "https://allaboutcookies.org/best-web-hosting-services",
+      "https://websitesetup.org/hosting-reviews/inmotion/",
+      "https://cybernews.com/best-web-hosting/",
+      "https://www.websitebuilderexpert.com/web-hosting/what-is-dns/"
+     ]
+    },
+    {
+     "query": "Bluehost review",
+     "naive": true,
+     "urls": [
+      "https://tech.yahoo.com/general/articles/bluehost-hosting-review-171303849.html",
+      "https://www.itpro.com/uk/network-internet/web-hosting/368172/bluehost-web-hosting-review",
+      "https://themeisle.com/blog/bluehost-review/",
+      "https://www.g2.com/products/bluehost/reviews?rd=1",
+      "https://www.techradar.com/nz/reviews/bluehost",
+      "https://www.tomsguide.com/uk/reviews/bluehost-review",
+      "https://www.bluehost.com/blog/bluehost-reviews/",
+      "https://wpastra.com/review/bluehost-review/",
+      "https://www.capterra.com/p/229168/Bluehost/reviews/Capterra___3366428/",
+      "https://www.websiteplanet.com/web-hosting/bluehost/"
+     ]
+    },
+    {
+     "query": "Bluehost complaints problems refund hidden fees",
+     "naive": false,
+     "urls": [
+      "https://www.productreview.com.au/listings/bluehost",
+      "https://www.bluehost.com/help/article/hosting-pricing-transparency-no-hidden-fees",
+      "https://au.trustpilot.com/review/www.bluehost.co",
+      "https://www.reviews.io/company-reviews/store/bluehost",
+      "https://www.complaintsboard.com/bluehost-b103785",
+      "https://findstack.com/resources/is-bluehost-a-scam",
+      "https://joinchargeback.com/refunds/how-to-get-a-bluehost-refund",
+      "https://www.bluehost.com/hosting/help/refund"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "meeting-notes",
+   "category": "AI meeting notes",
+   "kind": "software",
+   "product": "Otter.ai",
+   "searches": [
+    {
+     "query": "best AI meeting assistant 2026",
+     "naive": true,
+     "urls": [
+      "https://learn.g2.com/best-ai-meeting-assistants?hs_amp=true",
+      "https://www.techtarget.com/enterprise-software/tip/8-AI-meeting-assistants-to-consider-in-2026",
+      "https://www.cirrusinsight.com/blog/ai-meeting-assistants?hs_amp=true",
+      "https://zapier.com/blog/best-ai-meeting-assistant/",
+      "https://dev.to/techsifted/best-ai-meeting-assistants-in-2026-tested-and-ranked-5g00",
+      "https://dev.to/aristoaistack/best-ai-meeting-assistants-2026-12-tools-tested-4i3",
+      "https://thedigitalprojectmanager.com/tools/best-ai-meeting-assistant/",
+      "https://fireflies.ai/blog/best-ai-meeting-assistant",
+      "https://tldv.io/blog/best-ai-meeting-assistants/",
+      "https://reply.io/blog/ai-assistant-for-meetings/"
+     ]
+    },
+    {
+     "query": "Otter.ai review",
+     "naive": true,
+     "urls": [
+      "https://g2.com/products/otter-ai/reviews?page=3",
+      "https://www.goodreads.com/author_blog_posts/22628809-otter-review-2022?tab=book",
+      "https://www.capterra.com/p/202799/Otter/reviews",
+      "https://techpoint.africa/guide/otter-ai-review/",
+      "https://www.elegantthemes.com/blog/business/otter-ai",
+      "https://peoplemanagingpeople.com/ro/tools/recenzie-otter-ai-avantaje-dezavantaje-functii-si-preturi/",
+      "https://www.notta.ai/en/blog/otter-ai-review",
+      "https://www.nichepursuits.com/otter-ai-review/",
+      "https://tldv.io/blog/otter-ai-review/"
+     ]
+    },
+    {
+     "query": "Otter.ai complaints problems refund hidden fees",
+     "naive": false,
+     "urls": [
+      "https://ca.trustpilot.com/review/otter.ai?page=1",
+      "https://www.pissedconsumer.com/otter-ai/RT-F.html",
+      "https://appsumo.com/products/ai-power-pack/reviews/otterai-charged-99-with-a-strict-no-re-402831/",
+      "https://tldv.io/blog/otter-pricing/",
+      "https://learn.joinchargeback.com/refunds/how-to-get-an-otterai-refund"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "mattress",
+   "category": "Mattresses",
+   "kind": "physical",
+   "product": "Saatva",
+   "searches": [
+    {
+     "query": "best mattress 2026",
+     "naive": true,
+     "urls": [
+      "https://www.sleepfoundation.org/mattress-guides/best-mattress",
+      "https://www.tomsguide.com/best-picks/best-mattress",
+      "https://www.consumerreports.org/mattresses/best-mattresses-of-the-year/",
+      "https://www.homesandgardens.com/uk/buying-guides/best-mattress",
+      "https://www.aarp.org/home-living/mattress-shopping-tips/",
+      "https://www.bobvila.com/articles/best-mattress-for-kids",
+      "https://www.ncoa.org/product-resources/sleep/best-mattress/",
+      "https://fortune.com/article/best-mattresses",
+      "https://www.nectarsleep.com/posts/best-mattresses-2026",
+      "https://www.abt.com/learn/best-mattresses"
+     ]
+    },
+    {
+     "query": "Saatva mattress review",
+     "naive": true,
+     "urls": [
+      "https://fortune.com/article/saatva-mattress-review/",
+      "https://www.aarp.org/health/healthy-living/saatva-mattress-review/",
+      "https://www.homesandgardens.com/uk/reviews/saatva-classic-mattress-review",
+      "https://amp.cnn.com/cnn/cnn-underscored/reviews/saatva-classic-mattress",
+      "https://www.yahoo.com/tech/saatva-classic-mattress-review-2023-192638712.html",
+      "https://www.healthline.com/health/saatva-mattress-review",
+      "https://www.techradar.com/reviews/saatva-classic-mattress",
+      "https://www.tomsguide.com/au/reviews/saatva-classic-mattress",
+      "https://helpguide.org/handbook/sleep-care/saatva-mattress-review",
+      "https://www.t3.com/au/reviews/saatva-classic-mattress-review"
+     ]
+    },
+    {
+     "query": "Saatva complaints problems refund hidden fees",
+     "naive": false,
+     "urls": [
+      "https://www.mattressnut.com/winkbed-complaints/",
+      "https://www.consumeraffairs.com/furniture/saatva-mattress.html?page=3",
+      "https://www.mattressnut.com/saatva-complaints/",
+      "https://resellerratings.com/amp/store/Saatvamattress_com/page/2",
+      "https://www.journee-mondiale.com/en/?p=66044",
+      "https://www.complaintsboard.com/saatva-mattress-b128186",
+      "https://dk.trustpilot.com/review/www.saatva.com",
+      "https://Saatva.com/help"
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "greens-powder",
+   "category": "Greens powder",
+   "kind": "physical",
+   "product": "AG1",
+   "searches": [
+    {
+     "query": "best greens powder 2026",
+     "naive": true,
+     "urls": [
+      "https://fortune.com/article/best-greens-powder",
+      "https://agtechdata.uga.edu/tag/tonics/",
+      "https://www.gigwise.com/best-greens-powders/",
+      "https://barbend.com/best-greens-powder/",
+      "https://fortune.com/article/opti-greens-50-review/",
+      "https://nakednutrition.com/blogs/supplements/best-green-superfood-powder",
+      "https://welleco.com.au/blogs/news/the-best-greens-powders-of-2026",
+      "https://vibranthealth.com/blogs/news/best-greens-powder"
+     ]
+    },
+    {
+     "query": "AG1 Athletic Greens review",
+     "naive": true,
+     "urls": [
+      "https://www.healthline.com/nutrition/athletic-greens-review",
+      "https://www.rollingstone.com/product-recommendations/lifestyle/ag1-greens-powder-review-ingredients-benefits-1235569237/",
+      "https://uk.style.yahoo.com/ag1-worth-put-viral-greens-135500133.html",
+      "https://www.garagegymreviews.com/athletic-greens-review",
+      "https://www.active.com/nutrition/articles/athletic-greens-review",
+      "https://breakingmuscle.com/ag1-review/",
+      "https://www.theskimm.com/health/supplements/ag1-review",
+      "https://www.outlookindia.com/business-spotlight/athletic-greens-review-2022-is-athletic-greens-worth-it--news-241253",
+      "https://www.thezoereport.com/wellness/athletic-greens-review",
+      "https://therealfooddietitians.com/athletic-greens-review/"
+     ]
+    },
+    {
+     "query": "AG1 complaints problems refund hidden fees",
+     "naive": false,
+     "urls": [
+      "https://www.joinchargeback.com/refunds/how-to-get-an-ag1usainc-refund",
+      "https://truthinadvertising.org/class-action/ag1-subscriptions/?pg=7",
+      "https://www.classaction.org/news/class-action-lawsuit-claims-ag1-unlawfully-enrolls-consumers-in-unwanted-subscriptions",
+      "https://ca.trustpilot.com/review/drinkag1.com?page=10",
+      "https://topclassactions.com/lawsuit-settlements/lawsuit-news/ag1-hit-with-class-action-over-alleged-unauthorized-auto-renewal-subscriptions",
+      "https://nutrola.app/en/blog/athletic-greens-subscription-trap-alternatives",
+      "https://www.yahoo.com/lifestyle/battle-over-ag1-influencer-famous-110000347.html",
+      "https://www.joinchargeback.com/cancels/how-to-cancel-athletic-greens"
+     ]
+    }
+   ]
+  }
+ ]
+}

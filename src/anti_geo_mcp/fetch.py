@@ -21,7 +21,7 @@ class Refused(Exception):
     """The page will not be fetched; its search snippet is used instead."""
 
 
-async def _check_public(url: str) -> None:
+async def check_public(url: str) -> None:
     """Reject anything that is not a public web address, so results cannot reach inside."""
     parts = urlsplit(url)
     if parts.scheme not in {"http", "https"} or not parts.hostname or parts.username:
@@ -38,7 +38,11 @@ async def _check_public(url: str) -> None:
         raise Refused("not a public address")
 
 
-class PageFetcher:
+class HttpFetcher:
+    """The built-in crawler: plain HTTP, robots.txt respected, no JavaScript."""
+
+    name = "http"
+
     def __init__(self, client: httpx.AsyncClient, concurrency: int = 6) -> None:
         self._client = client
         self._slots = asyncio.Semaphore(concurrency)
@@ -46,7 +50,7 @@ class PageFetcher:
 
     async def _get(self, url: str) -> tuple[str, httpx.Response, bytes]:
         for _ in range(_MAX_REDIRECTS + 1):
-            await _check_public(url)
+            await check_public(url)
             async with self._client.stream(
                 "GET", url, headers={"User-Agent": USER_AGENT}, follow_redirects=False, timeout=8
             ) as response:
@@ -81,7 +85,7 @@ class PageFetcher:
         """The page's HTML, or None when it is refused, blocked, not HTML or failing."""
         async with self._slots:
             try:
-                await _check_public(url)
+                await check_public(url)
                 if not await self._allowed(url):
                     return None
                 _, response, body = await self._get(url)
