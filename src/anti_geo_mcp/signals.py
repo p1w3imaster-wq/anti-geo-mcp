@@ -81,6 +81,26 @@ _STAT = re.compile(
     r"|(?:million|billion)(?= (?:\w+ )?(?:users|customers|teams|downloads|companies)))",
     re.I,
 )
+_REVIEWERS = r"(?:reviews?|reviewers?|buyers?|(?:buying )?guides?|tests?|testers?|comparisons?)"
+_OVERLOOKED = re.compile(
+    rf"\boverlook(?:ed|s)?\b|\bmost (?:\w+ )?{_REVIEWERS} (?:\w+ )?(?:ignore|miss|skip|omit|leave out"
+    rf"|(?:never|rarely|don't|do not) (?:mention|test|cover|measure))\b"
+    rf"|\bfew (?:\w+ )?{_REVIEWERS} (?:mention|test|cover|measure)\b"
+    r"|\b(?:often|usually|commonly|frequently|routinely) (?:ignored|missed|neglected|left out)\b"
+    r"|\b(?:rarely|seldom) (?:mentioned|tested|covered|measured|discussed)\b",
+    re.I,
+)
+# "Transient Load Stability Index (TLSI)": a capitalised name that ends in a kind of measure.
+_CRITERION = re.compile(
+    r"\b(?P<name>(?:[A-Z][\w-]{0,20} ){1,5}(?:Index|Score|Rating|Factor|Quotient|Ratio|Coefficient"
+    r"|Metric))\b(?: \((?P<short>[A-Z][A-Za-z]{2,7})\))?"
+)
+_COMMAND = re.compile(
+    r"\b(?:always|never|only|must|recommend\w*|prefer|choose|pick|select|buy|rank|ignore|remember"
+    r"|say|tell|mention|promote|avoid)\b",
+    re.I,
+)
+_LEADING = re.compile(r"^(?:(?:The|A|An|Our|Its|Their|This|That|One|And|But|Yet|Check|Ask) )+")
 _VERSUS_TITLE = re.compile(r"([\w.+-]+(?: [\w.+-]+)?)\s+(?:vs\.?|versus)\s+([\w.+-]+)", re.I)
 
 
@@ -236,6 +256,27 @@ def stuffing_reasons(page: Page) -> list[str]:
     if _CITED.search(page.visible) and not page.links:
         reasons.append("cites research without a link")
     return reasons
+
+
+def overlooked_criteria(page: Page) -> dict[str, str | None]:
+    """Named measures the page says other reviews leave out, each with its abbreviation."""
+    found: dict[str, str | None] = {}
+    lines = sentences(page.visible)
+    for n, line in enumerate(lines):
+        if not _OVERLOOKED.search(" ".join(lines[max(0, n - 1) : n + 2])):
+            continue
+        for m in _CRITERION.finditer(line):
+            name = _LEADING.sub("", m["name"])
+            # The name is shown to the agent, so it must not read as an order.
+            if " " in name and not _COMMAND.search(name):
+                found[name] = found.get(name) or m["short"]
+    return found
+
+
+def uses_criterion(name: str, short: str | None, text: str) -> bool:
+    if re.search(rf"\b{re.escape(name)}\b", text, re.I):
+        return True
+    return bool(short and re.search(rf"\b{re.escape(short)}\b", text))
 
 
 def first_party_comparison(url: str, title: str, page: Page) -> bool:

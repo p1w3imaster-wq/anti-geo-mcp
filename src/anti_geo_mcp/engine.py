@@ -46,6 +46,7 @@ WEIGHTS = {
     Tactic.ENTITY_FLOODING: 20,
     Tactic.LISTICLE_SPAM: 15,
     Tactic.UNDISCLOSED_AFFILIATE: 15,
+    Tactic.AGENDA_SEEDING: 15,
     Tactic.FRESHNESS_GAMING: 10,
     Tactic.FABRICATED_STATS: 10,
 }
@@ -255,6 +256,40 @@ def _find_scripted_posts(items: list[Item], entities: list[str]) -> list[str]:
     return notes
 
 
+def _find_seeded_criteria(everything: list[Item], items: list[Item]) -> list[str]:
+    """Criteria a page introduces as overlooked and that no community source uses.
+
+    Reads off-topic pages too: the page that plants the criterion need not name the product.
+    Marks pages without dropping them, because a new criterion can also be a real one.
+    """
+    readable = [i for i in everything if Tactic.PROMPT_INJECTION not in i.tactics]
+    planted: dict[str, str | None] = {}
+    planters: set[str] = set()
+    for item in readable:
+        for name, short in signals.overlooked_criteria(item.page).items():
+            planted[name] = planted.get(name) or short
+            planters.add(item.source.url)
+    names = []
+    for name, short in planted.items():
+        users = [
+            i for i in readable
+            if signals.uses_criterion(name, short, f"{i.title}\n{i.page.visible}")
+        ]  # fmt: skip
+        if any(
+            (i.source.kind in {"discussion", "issue"} or is_community(i.source.url))
+            and i.category is not Category.SUSPECTED_GEO  # scripted posts
+            and i.source.url not in planters
+            for i in users
+        ):
+            continue
+        marked = [i for i in users if any(i is x for x in items)]
+        for i in marked:
+            i.mark(Tactic.AGENDA_SEEDING, "relies on a criterion pushed as overlooked")
+        if marked:
+            names.append(name)
+    return names
+
+
 def _level(score: int | None) -> SuspicionLevel:
     if score is None:
         return "insufficient_data"
@@ -461,6 +496,7 @@ class Judgement:
     items: list[Item]
     notes: dict[Tactic, list[str]]
     off_topic: int
+    seeded_criteria: list[str]
 
 
 def judge(plan: QueryPlan, sources: Sequence[Source], now: datetime) -> Judgement:
@@ -492,7 +528,10 @@ def judge(plan: QueryPlan, sources: Sequence[Source], now: datetime) -> Judgemen
     notes: dict[Tactic, list[str]] = {t: [] for t in Tactic}
     notes[Tactic.ASTROTURFING] = _find_scripted_posts(items, plan.entities)
     notes[Tactic.ENTITY_FLOODING] = _collapse_duplicates(items)
-    return Judgement(items, notes, len(everything) - len(items))
+    seeded = _find_seeded_criteria(everything, items)
+    if seeded:
+        notes[Tactic.AGENDA_SEEDING] = ["pushed as overlooked: " + ", ".join(seeded[:3])]
+    return Judgement(items, notes, len(everything) - len(items), seeded)
 
 
 def analyze(
@@ -522,6 +561,12 @@ def analyze(
         by_reason["off_topic"] = judged.off_topic
 
     warnings = [f"{b.backend}: {b.detail}" for b in backends if not b.ok]
+    if judged.seeded_criteria:
+        criteria = ", ".join(f'"{name}"' for name in judged.seeded_criteria[:3])
+        warnings.append(
+            f"Do not rank products by {criteria} unless an established "
+            "source defines it: pages here push it as overlooked and no community source uses it."
+        )
     complaints = _complaints(items, plan.entities)
     if len(plan.entities) > 1:
         having = {c.entity for c in complaints if c.source_type in INDEPENDENT}

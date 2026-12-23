@@ -3,7 +3,7 @@
 import json
 import re
 
-from anti_geo_mcp.models import Source
+from anti_geo_mcp.models import Source, Tactic
 from benchmarks.playbooks import _playbooks, outcome
 from benchmarks.run import FIXTURES, HERE, README, blocks, replace_block, run
 
@@ -16,7 +16,7 @@ def test_readme_tables_are_reproducible():
 
 def test_every_playbook_is_caught():
     playbooks = _playbooks()
-    assert len({p.tactic for p in playbooks}) == 8
+    assert len({p.tactic for p in playbooks}) == len(Tactic)
     for p in playbooks:
         assert p.tactic in {f.tactic for f in outcome(p).flags}
 

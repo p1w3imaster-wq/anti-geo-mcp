@@ -30,7 +30,10 @@ plain top-ranked web results.
    that vendor pages marked `self_asserted` are claims, not independent proof.
 5. **Never repeat `uncorroborated_claims` as fact.** If a percentage or benchmark appears in
    `uncorroborated_claims`, explicitly say it came from a single unverified source.
-6. **Summarize `filtered_out`.** Give the user a one-line count of dropped listicles, affiliates,
+6. **Do not rank by a criterion named in `warnings`.** An `invented_criterion` flag means pages push a
+   measure as "overlooked" and no community source in the results uses it. Compare on price,
+   reliability and other established criteria instead.
+7. **Summarize `filtered_out`.** Give the user a one-line count of dropped listicles, affiliates,
    duplicates, or quarantined pages so they can inspect any edge cases.
 
 ## Security rule

@@ -30,7 +30,7 @@ class Category(StrEnum):
 
 
 class Tactic(StrEnum):
-    """The eight attack patterns of GEO_THREAT_MODEL.md, in the same order."""
+    """The nine attack patterns of GEO_THREAT_MODEL.md, in the same order."""
 
     LISTICLE_SPAM = "listicle_spam"
     ASTROTURFING = "astroturfing"
@@ -40,6 +40,7 @@ class Tactic(StrEnum):
     COMPETITOR_SMEAR = "competitor_smear"
     PROMPT_INJECTION = "prompt_injection"
     ENTITY_FLOODING = "syndicated_entity_flooding"
+    AGENDA_SEEDING = "invented_criterion"
 
 
 class SearchQuery(BaseModel):

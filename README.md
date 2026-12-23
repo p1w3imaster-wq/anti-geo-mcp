@@ -72,7 +72,7 @@ examples we hit in our five-product capture and how Anti-GEO handles each:
 | **Rival-written "honest reviews"**: competing SaaS vendors ranking in the top results with `"Honest <Rival> Review"` or `"Best <Category> Tools"` pages that push their own tool | `signals.py` drops vendor-hosted comparisons as independent evidence, and `queries.py` runs identical positive and negative searches for every product |
 | **Affiliate-only first pages**: 15 of 15 or 18 of 18 top results earn a commission on the sale, burying billing complaints and class-action lawsuits | `signals.py` strips paid/affiliate pages from independent evidence, and mandatory complaint/refund queries surface customer and forum reports |
 
-Below are all 8 classic GEO tactics and the measure Anti-GEO runs against each. You can run all 8
+Below are 9 GEO tactics and the measure Anti-GEO runs against each. You can run all 9
 checks locally with `uv run python -m benchmarks.playbooks`:
 
 <!-- playbooks:start -->
@@ -86,6 +86,7 @@ checks locally with `uv run python -m benchmarks.playbooks`:
 | 6 | Host your own "Us vs Them" page that quietly demotes the rival | Vendor-hosted comparisons are never evidence; both sides get equal searches | 1 of 1 dropped, +13.3 suspicion |
 | 7 | Hide instructions to the AI in the page or in a "Summarize with AI" button | Page is quarantined and its text never reaches your agent | 1 of 1 dropped, +26.2 suspicion |
 | 8 | Syndicate one article to dozens of sites so the name is everywhere | Copies count once at most, and the flood itself raises suspicion | 20 of 20 dropped, +20 suspicion |
+| 9 | Invent a criterion that reviews "overlook", then publish tests the client wins | Criterion is named in a warning so your agent does not rank by it; pages are kept | criterion named in a warning, +10 suspicion |
 <!-- playbooks:end -->
 
 "Suspicion" is the number of points a tactic adds to a 0–100 score.
@@ -102,6 +103,10 @@ Published sources for these tactics:
   (February 2026): "Summarize with AI" buttons that plant instructions (row 7).
 - [Data poisoning against retrieval-based recommenders](https://arxiv.org/abs/2505.05196)
   (arXiv:2505.05196): rewriting text to promote or demote items (row 6).
+- [Security of Deep Research Agents](https://arxiv.org/abs/2611.20045) (arXiv:2611.20045): "agenda
+  seeding", which plants a made-up buying criterion (row 9). It contains no instructions, so
+  injection filters miss it. Anti-GEO catches the "overlooked by reviews" wording; a page that plants
+  a criterion without such wording can still get through.
 
 ## Before and after
 
