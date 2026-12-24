@@ -107,8 +107,11 @@ async def _open_pages(crawler: Crawler, urls: list[str]) -> tuple[list[str | Non
     errors: list[str] = []
     for result in done:
         if isinstance(result, Exception):
-            known = isinstance(result, BackendError)
-            errors.append(str(result) if known else type(result).__name__)
+            if isinstance(result, TimeoutError):
+                errors.append("no answer in time")
+            else:
+                known = isinstance(result, BackendError)
+                errors.append(str(result) if known else type(result).__name__)
             pages.append(None)
         else:
             pages.append(result)

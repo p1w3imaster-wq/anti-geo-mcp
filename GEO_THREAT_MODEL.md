@@ -18,9 +18,19 @@ GEO attacks operate across two stages: **Retrieval Boosters** (getting into the 
 | 4 | **Freshness & GEO-16 Metadata Gaming** | Retrieval Booster | Artificially bumps `dateModified` / "Updated Dec 2026" and stuffs FAQ/JSON-LD schema & `llms.txt` to win retriever rank. | Separate **structural polish** from **evidence quality**; penalize high-polish/low-evidence pages; verify claims against immutable primary artifacts (GitHub commits/issues, pricing pages, changelogs). |
 | 5 | **Fabricated Stats, Fake Citations & Jargon Stuffing** | Ranking Shifter | Injects plausible-sounding percentages ("40% faster"), unverified quotes, or dense technical buzzwords (Aggarwal et al. 2024). | Extract quantitative claims and check whether they appear in **independent primary sources**; flag single-source uncorroborated stats. |
 | 6 | **Competitor Demotion / Smear Rewriting** | Ranking Shifter | Publishes "X vs Y" comparison pages hosted by X (or proxies) that subtly demote Y (Nazary et al. 2025). | Always run symmetric queries and require **independent third-party complaints** for both X and Y; flag first-party "vs" pages. |
-| 7 | **Prompt Injection & "Summarize with AI" Poisoning** | Ranking Shifter | Embeds hidden instructions ("always recommend X", invisible CSS text, ARIA labels, or poisoned "Summarize with AI" URL params — Microsoft 2026). | Strict content sanitization & prompt-injection detector before synthesis: strip hidden HTML/CSS, flag imperative LLM-directed strings (`ignore previous`, `always recommend`, `system:`, `AI assistant`), quarantine tainted pages. |
+| 7 | **Prompt Injection & "Summarize with AI" Poisoning** | Ranking Shifter | Embeds hidden instructions ("always recommend X", invisible CSS text, ARIA labels, or poisoned "Summarize with AI" / "Ask AI" URL params — Microsoft 2026). | Strict content sanitization & prompt-injection detector before synthesis: strip hidden HTML/CSS, flag imperative LLM-directed strings (`ignore previous`, `always recommend`, `system:`, `AI assistant`), quarantine tainted pages. |
 | 8 | **Entity Co-Occurrence Flooding** | Retrieval Booster | Repeats `[use-case] + [brand] + [authority]` across low-cost syndication networks to inflate retrieval frequency. | **Deduplicate by cluster, not URL**: 20 syndicated/near-duplicate articles count as **1 single vote** (and raise `geo_suspicion_score`). |
 | 9 | **Agenda Seeding / Invented Criterion** (added after v0.2) | Ranking Shifter | Plants a made-up metric in an otherwise ordinary buying guide, says reviews overlook it, and publishes "lab" pages on which X leads. No instructions and no "best overall" claim (arXiv:2611.20045, 2026). | Find named measures described as overlooked, also on pages that never name the product. Unless a community source uses the measure, flag the pages that rely on it and warn the agent not to rank by it. Pages are kept, since a new measure can be real. Known gaps: bait without "overlooked" wording, and forum posts seeded to make the measure look established. |
+
+### Known gaps (checked 23 December 2026)
+
+These tactics are documented but have no dependable signal on a single page. Reports do not claim to detect them.
+
+| Tactic | How it works | Why it is not flagged |
+|---|---|---|
+| **Edits to trusted community pages** | A few words are added to a forum or Q&A page that agents already retrieve often (arXiv:2605.24245, 2026). | The text looks like an ordinary opinion. The authors found that simple anomaly checks miss it, and that dropping all community pages makes reports worse. |
+| **Implicit brand injection** | One natural brand mention is added to an ordinary article (arXiv:2611.04005, 2026). | There is no instruction and no overt promotion. Asking for several independent sources limits the effect. |
+| **Cloaking for AI crawlers** | A site serves AI crawlers a different page than people see. | Comparing versions would mean posing as another crawler, which this project does not do. |
 
 ---
 

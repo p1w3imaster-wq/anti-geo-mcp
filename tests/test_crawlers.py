@@ -6,7 +6,7 @@ import httpx
 import pytest
 from conftest import post, run
 
-from anti_geo_mcp import crawlers, pipeline
+from anti_geo_mcp import crawlers, fetch, pipeline
 from anti_geo_mcp.backends import BackendError
 from anti_geo_mcp.fetch import HttpFetcher
 from anti_geo_mcp.models import BackendStatus, Source
@@ -116,6 +116,15 @@ def test_confidence_is_low_when_most_web_searches_failed():
     assert run(posts, backends=[down]).confidence == "low"
 
 
+def test_no_score_when_web_search_failed_and_no_web_page_was_seen():
+    posts = [post(i, f"Acme remark {i}") for i in range(20)]
+    down = BackendStatus(backend="public_web", ok=False, requests=7, failed=7, detail="refused")
+    report = run(posts, backends=[down])
+    assert report.geo_suspicion_score is None and report.suspicion_level == "insufficient_data"
+    up = BackendStatus(backend="public_web", ok=True, requests=7, failed=0)
+    assert run(posts, backends=[up]).geo_suspicion_score == 0
+
+
 def test_a_hanging_site_does_not_hold_up_the_report(monkeypatch):
     class Slow(Mine):
         async def html(self, url):
@@ -126,6 +135,54 @@ def test_a_hanging_site_does_not_hold_up_the_report(monkeypatch):
     report = verify(Slow(), "https://hang.org/x", "https://a.org/x")
     assert report.real_complaints
     assert any("no answer within 0.05 seconds" in w for w in report.warnings)
+
+
+def test_hanging_sites_leave_time_for_the_others(monkeypatch):
+    async def public(url):
+        return None
+
+    async def handler(request):
+        await asyncio.sleep(60 if "slow" in request.url.host else 0)
+        return httpx.Response(200, html="<p>Acme</p>")
+
+    monkeypatch.setattr(fetch, "check_public", public)
+    monkeypatch.setattr(pipeline, "check_public", public)
+    monkeypatch.setattr(fetch, "SITE_SECONDS", 0.2)
+    monkeypatch.setattr(pipeline, "PAGE_SECONDS", 0.6)
+    urls = [f"https://slow{i}.org/" for i in range(20)] + [f"https://ok{i}.org/" for i in range(10)]
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as web:
+            return await pipeline._open_pages(fetch.HttpFetcher(web), urls)
+
+    pages, status = asyncio.run(go())
+    assert [p is not None for p in pages] == [False] * 20 + [True] * 10
+    assert status.failed == 20 and "no answer in time" in status.detail
+
+
+def test_one_host_gets_at_most_two_requests_at_once(monkeypatch):
+    async def public(url):
+        return None
+
+    active = peak = 0
+
+    async def handler(request):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        await asyncio.sleep(0.01)
+        active -= 1
+        return httpx.Response(200, html="<p>Acme</p>")
+
+    monkeypatch.setattr(fetch, "check_public", public)
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as web:
+            crawler = fetch.HttpFetcher(web)
+            await asyncio.gather(*(crawler.html(f"https://a.org/{i}") for i in range(8)))
+
+    asyncio.run(go())
+    assert peak == 2
 
 
 def test_a_hanging_search_does_not_hold_up_the_report(monkeypatch):

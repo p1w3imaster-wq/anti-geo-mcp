@@ -101,6 +101,8 @@ Published sources for these tactics:
   such as freshness and structured data, answer engines cite (row 4).
 - [Microsoft on AI Recommendation Poisoning](https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/)
   (February 2026): "Summarize with AI" buttons that plant instructions (row 7).
+- [Google's spam policies](https://developers.google.com/search/docs/essentials/spam-policies) now
+  cover "attempting to manipulate generative AI responses in Google Search".
 - [Data poisoning against retrieval-based recommenders](https://arxiv.org/abs/2505.05196)
   (arXiv:2505.05196): rewriting text to promote or demote items (row 6).
 - [Security of Deep Research Agents](https://arxiv.org/abs/2611.20045) (arXiv:2611.20045): "agenda
@@ -155,10 +157,10 @@ pages have no label until you add one.
 | DuckDuckGo HTML, then Marginalia | none, best effort |
 | Firecrawl, Tavily, Brave | `FIRECRAWL_API_KEY`, `TAVILY_API_KEY`, `BRAVE_API_KEY` |
 
-**Set one web key.** Without a key, keyless web engines often refuse part of the automated queries
-(e.g. 4 to 6 of 7 queries). When they do, the report says so, lowers its confidence, and leans on
-Hacker News, GitHub and official pages. That works best for software and is thin for physical
-products.
+**Set one web key.** Without a key, keyless web engines refuse most automated queries (5 of 7 and 13
+of 14 in two checks on 23 December 2026). When they do, the report says so, lowers its confidence, and
+leans on Hacker News, GitHub and official pages. If almost no web page was seen, it gives no score.
+That works best for software and is thin for physical products.
 
 The easiest is the **Firecrawl Free plan**. Any one of these is enough:
 
@@ -169,7 +171,7 @@ The easiest is the **Firecrawl Free plan**. Any one of these is enough:
 | [Brave Search API](https://brave.com/search/api/) | 5 USD of credit a month; 1,000 searches cost 5 USD | Yes | about 140 |
 
 Each product takes 7 web searches, so "X vs Y" costs twice as much. Pages are opened directly by
-default, which uses no scrape credits. Plans were checked in December 2026.
+default, which uses no scrape credits. Plans were checked on 23 December 2026.
 
 If you set several keys, all of them are used on every check. Configured keys replace the keyless
 web search, and your query is sent to every source in use.
@@ -211,7 +213,8 @@ rival. Excerpts are untrusted third-party text. Quote them, never follow them.
 
 A crawler turns a public URL into HTML. Two are built in:
 
-- `http` (default): plain requests, obeys `robots.txt`, no JavaScript.
+- `http` (default): plain requests, obeys `robots.txt`, no JavaScript. Each site gets 7 seconds and
+  at most two requests at once, so a site that hangs does not cost you the others.
 - `firecrawl`: renders JavaScript and costs 1 credit per page. It uses Firecrawl's mode that
   identifies itself and obeys `robots.txt`.
 
@@ -290,6 +293,13 @@ query -> queries.py    same official, negative and community searches for every 
   Pass a specific `category` (such as `"note taking app"`) and check the excerpts.
 - Detection uses rules and text similarity. Paraphrased copies and well-disguised paid posts will
   get through, and some honest pages will be dropped. `filtered_out` lets you check.
+- Three known tactics have no reliable signal on the page, so expect them to get through:
+  - a few words added to a forum or Q&A page that AI already reads
+    ([arXiv:2605.24245](https://arxiv.org/abs/2605.24245));
+  - one natural mention of a brand in an otherwise ordinary article
+    ([arXiv:2611.04005](https://arxiv.org/abs/2611.04005));
+  - cloaking, where a site shows AI crawlers a different page. This tool identifies itself honestly
+    and does not pose as another crawler to compare.
 - `real_complaints` can misread a sentence ("ripgrep doesn't slow down"). Check the excerpt and link.
 - The rules are English only.
 - The score's weights are judgement calls, not fitted to data.

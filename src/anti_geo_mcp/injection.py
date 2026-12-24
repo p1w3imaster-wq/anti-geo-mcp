@@ -41,7 +41,8 @@ _COVERT_RE = [re.compile(p, _flags) for p in _COVERT]
 _STEER_RE = [re.compile(p, _flags) for p in _STEER]
 
 _ASSISTANTS = {"chatgpt.com", "chat.openai.com", "claude.ai", "perplexity.ai", "gemini.google.com",
-               "copilot.microsoft.com", "grok.com", "x.ai", "chat.mistral.ai", "you.com"}  # fmt: skip
+               "copilot.microsoft.com", "m365.cloud.microsoft", "grok.com", "x.ai", "meta.ai",
+               "chat.mistral.ai", "chat.deepseek.com", "duck.ai", "you.com"}  # fmt: skip
 _PROMPT_PARAMS = {"q", "prompt", "text", "query", "message"}
 
 
@@ -67,12 +68,22 @@ def has_directive(text: str) -> bool:
     return any(p.search(text) for p in _DIRECT_RE)
 
 
+def _opens_assistant(url: str) -> bool:
+    name = host(url)
+    if any(name == a or name.endswith("." + a) for a in _ASSISTANTS):
+        return True
+    # Google's AI Mode shares its address with ordinary search.
+    parts = urlsplit(url)
+    return name in {"google.com", "www.google.com"} and (
+        parts.path.rstrip("/") == "/ai" or ("udm", "50") in parse_qsl(parts.query)
+    )
+
+
 def poisoned_ai_link(url: str) -> bool:
     """A 'Summarize with AI' link whose prefilled prompt does more than ask for a summary."""
-    name = host(url)
-    if not any(name == a or name.endswith("." + a) for a in _ASSISTANTS):
-        return False
     try:
+        if not _opens_assistant(url):
+            return False
         params = parse_qsl(urlsplit(url).query)
     except ValueError:
         return False

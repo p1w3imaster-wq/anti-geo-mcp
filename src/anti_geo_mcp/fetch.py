@@ -15,6 +15,11 @@ from . import __version__
 USER_AGENT = f"anti-geo-mcp/{__version__}"
 MAX_BYTES = 1_500_000
 _MAX_REDIRECTS = 4
+# Slots times this covers the largest request (30 pages) within the pipeline's 15 seconds, so
+# hanging sites cannot use up the time of the ones that answer.
+SITE_SECONDS = 7.0
+SLOTS = 15
+PER_HOST = 2
 
 
 class Refused(Exception):
@@ -43,9 +48,10 @@ class HttpFetcher:
 
     name = "http"
 
-    def __init__(self, client: httpx.AsyncClient, concurrency: int = 6) -> None:
+    def __init__(self, client: httpx.AsyncClient, concurrency: int = SLOTS) -> None:
         self._client = client
         self._slots = asyncio.Semaphore(concurrency)
+        self._hosts: dict[str, asyncio.Semaphore] = {}
         self._robots: dict[str, RobotFileParser | None] = {}
 
     async def _get(self, url: str) -> tuple[str, httpx.Response, bytes]:
@@ -82,8 +88,13 @@ class HttpFetcher:
         return found is None or found.can_fetch(USER_AGENT, url)
 
     async def html(self, url: str) -> str | None:
-        """The page's HTML, or None when it is refused, blocked, not HTML or failing."""
-        async with self._slots:
+        """The page's HTML, or None when it is refused, blocked, not HTML or failing.
+
+        Raises TimeoutError when the site does not answer in time.
+        """
+        name = urlsplit(url).netloc.lower()
+        same_host = self._hosts.setdefault(name, asyncio.Semaphore(PER_HOST))
+        async with same_host, self._slots, asyncio.timeout(SITE_SECONDS):
             try:
                 await check_public(url)
                 if not await self._allowed(url):

@@ -303,6 +303,14 @@ def _confidence(votes: int, backends: Sequence[BackendStatus], warnings: list[st
     return "high" if votes >= 8 and not warnings else "medium"
 
 
+def _web_unseen(items: list[Item], backends: Sequence[BackendStatus]) -> bool:
+    """Web search mostly failed, so silence about the web is not a clean result."""
+    failed = any(
+        b.failed * 2 > b.requests for b in backends if not b.backend.startswith("crawler:")
+    )
+    return failed and sum(i.source.kind == "web" for i in items) < MIN_SOURCES_TO_SCORE
+
+
 def _utc(value: datetime | None) -> datetime:
     if value is None:
         return datetime.min.replace(tzinfo=UTC)
@@ -463,7 +471,7 @@ def _flags(items: list[Item], notes: dict[Tactic, list[str]], entities: list[str
 def _verdict(report: Report) -> str:
     names = " and ".join(report.entities)
     if report.geo_suspicion_score is None:
-        opening = f"Too few sources about {names} were found to judge manipulation."
+        opening = f"Too few web results about {names} were found to judge manipulation."
     else:
         opening = (
             f"Search results about {names} show {report.suspicion_level} signs of manipulation "
@@ -551,7 +559,7 @@ def analyze(
     flags = _flags(items, notes, plan.entities)
     score = (
         min(100, round(sum(f.points for f in flags)))
-        if len(items) >= MIN_SOURCES_TO_SCORE or flags
+        if flags or (len(items) >= MIN_SOURCES_TO_SCORE and not _web_unseen(items, backends))
         else None
     )
     votes = len({i.speaker for i in items if i.usable and i.category in INDEPENDENT})

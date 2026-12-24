@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "anti-geo-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "MCP server that protects AI agents from Generative Engine Optimization (GEO) poisoning when researching products and tools."
 readme = "README.md"
 requires-python = ">=3.11"
