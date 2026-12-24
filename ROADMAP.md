@@ -1,4 +1,4 @@
-# Anti-GEO MCP — Open-Source Roadmap (v0.1 → v0.3)
+# Anti-GEO MCP — Open-Source Roadmap (v0.1 → v0.2.5+)
 
 **Principle:** MITNC-1.0 (`LicenseRef-MITNC-1.0`, MIT + No Claude, source-available), strictly non-commercial, no monetization or paid hosting. Neutral public trust infrastructure.
 
@@ -14,7 +14,7 @@
 - Use real failure modes discovered in v0.2 to determine which exact product claims are easiest to fake and therefore most need cryptographic proof in v0.3
 - Ongoing daily GEO scout (`Defense 9`: agenda seeding, arXiv:2611.20045)
 
-## v0.2.5 — Physical Goods Focus & Fast Product Discovery (Next, planned)
+## v0.2.5 — Physical Goods Focus & Fast Product Discovery (Prototype)
 Software and developer tools can already be verified directly by agents reading source code, issues, and tests. Physical consumer goods and paid services suffer the heaviest affiliate/GEO pollution and cannot be verified by running code, so the next phase focuses on consumer products:
 
 - **New tool (`recommend_product(need, category, budget)`)**: Skip generic affiliate SEO pages and run 3 parallel high-signal tracks (~5s target) instead of slow full-web filtering:
@@ -23,7 +23,8 @@ Software and developer tools can already be verified directly by agents reading 
   - **Track C (Cross-Incentive Triangulation & Hard Signals)**: Treat positive astroturfing and negative competitor smear symmetrically. Require independent agreement across at least two differently incentivized sources before promoting a claim; run free public safety/recall APIs (CPSC, openFDA, NHTSA) and return/auto-renewal term checks in parallel as red-flag guardrails.
 - **Actionable 3-part output**: Side-by-side **Proven Classics** and **Genuine New Winners** (with transparent release-age notes and real drawbacks), plus **Filtered Noise** (dropped affiliate listicles, Day-1 PR waves, and single-platform smear bursts).
 
-## v0.3 — Open High-Cost Verification Protocol (`verified-facts.json`) (Planned, not started)
-- **Open Spec (`verified-facts.json`)**: A verifiable upgrade to `llms.txt` — machine-readable pricing snapshots, latency/uptime/benchmark measurements, reproducible test hashes, timestamps, and cryptographic signatures
-- **Serverless Open-Source Verifier (GitHub Action + OIDC / Sigstore)**: Lets high-quality open-source / developer tools run public benchmarks & pricing-page snapshots inside GitHub Actions and publish Sigstore/OIDC-signed `verified-facts.json` proofs with zero central server cost
-- **MCP Verification Upgrade**: `Anti-GEO MCP` checks for and cryptographically verifies `verified-facts.json` first, falling back to adversarial anti-GEO retrieval when no verified proof exists — closing the loop between defensive filtering and high-cost trust signaling
+## Future Directions (Exploratory, not scheduled)
+Kept open until `v0.2.5` gets real-world usage and community feedback — no premature protocol building:
+
+- **Community Anti-GEO Rulesets (SponsorBlock / uBlock-style)**: Open, community-maintained lists of affiliate/PR farm domains, trusted independent testing sources per category, and evidence-backed silent-downgrade / QC regression notes that MCP clients can sync automatically — zero merchant adoption required
+- **Hard Market Signals**: Resale value retention / "barely used" secondhand dump rates, long-term ownership follow-ups (1–2+ year updates vs. Day-1 unboxings), and historical warranty/return-policy diffs alongside official recall records

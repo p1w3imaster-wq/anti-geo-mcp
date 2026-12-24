@@ -273,7 +273,7 @@ page's search snippet is used and the report says so.
 A search source works the same way: an object with `name`, `compact` and `search`, passed as
 `verify(..., backends=[...])`. See [base.py](src/anti_geo_mcp/backends/base.py).
 
-## What comes next: facts that can be checked
+## Open question: facts that can be checked
 
 Filtering alone can only go so far, because some claims cannot be confirmed just by reading more
 web pages. In our benchmark, these statements had no independent source:
@@ -289,11 +289,9 @@ web pages. In our benchmark, these statements had no independent source:
 What independent complaints are about most: billing (4), reliability (4), trust (3).
 <!-- hard-claims:end -->
 
-The plan for v0.3 is `verified-facts.json`, an open format in which a project publishes such facts
-with proof: a price page snapshot, renewal and refund terms, or a benchmark run. A public GitHub
-Action would produce it and sign it through OIDC and Sigstore, so anyone can check who ran what, and
-when, without a central server. **This is not built yet.** Today there is only a small hook,
-`facts.FactsProvider`. See [ROADMAP.md](ROADMAP.md).
+One idea is an open format, `verified-facts.json`, in which such facts are published with proof.
+**It is not built and not scheduled.** Today there is only a small hook, `facts.FactsProvider`. Other
+ideas, such as community rule lists, are in [ROADMAP.md](ROADMAP.md).
 
 ## How it works
 
