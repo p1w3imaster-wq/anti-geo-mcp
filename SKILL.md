@@ -16,6 +16,12 @@ plain top-ranked web results.
   `category="note taking app"` avoids results about Obsidian Entertainment, the game studio).
 - Use `max_sources=12` by default; raise up to `20` only for high-stakes comparisons.
 
+- When the user has a need but no product in mind ("a good air fryer under 200 USD"), call
+  `recommend_product(need, category, budget)`. It is a prototype for physical goods and needs a web key.
+  - Never present `leads` as recommendations, and say when `new_winners` is empty.
+  - Read `unsorted_quotes` for complaints, and mention `recalls`, `terms` and an unknown release date.
+  - Run `verify_product` on the model the user prefers.
+
 ## How to present the report
 
 1. **Check `warnings` and `confidence` first.** Without a search key (`FIRECRAWL_API_KEY`,

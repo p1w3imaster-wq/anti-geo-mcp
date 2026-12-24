@@ -35,6 +35,13 @@ SHARED_HOSTS = {
     "wordpress.com", "blogspot.com", "substack.com", "medium.com", "wixsite.com", "weebly.com",
     "hashnode.dev", "notion.site", "herokuapp.com", "tumblr.com", "ghost.io", "readthedocs.io",
 }  # fmt: skip
+# Test labs that publish their own measurements, and what pays for them. Two labs paid in different
+# ways, or a lab and owners, can confirm each other; two sites living on commissions cannot.
+READER_FUNDED_LABS = {"consumerreports.org", "which.co.uk", "choice.com.au", "test.de"}
+COMMISSION_LABS = {
+    "rtings.com", "americastestkitchen.com", "techgearlab.com", "outdoorgearlab.com",
+    "runrepeat.com", "notebookcheck.net",
+}  # fmt: skip
 CODE_HOSTS = {"github.com", "gitlab.com", "codeberg.org", "bitbucket.org", "sourceforge.net"}
 # Share buttons use the same parameter names (?via=) without paying anyone.
 SOCIAL = {"twitter.com", "x.com", "facebook.com", "linkedin.com", "reddit.com", "t.me", "bsky.app"}
@@ -107,6 +114,14 @@ def is_community(url: str) -> bool:
 
 def is_review_site(url: str) -> bool:
     return _in(host(url), REVIEW_SITES)
+
+
+def is_reader_funded_lab(url: str) -> bool:
+    return _in(host(url), READER_FUNDED_LABS)
+
+
+def is_commission_lab(url: str) -> bool:
+    return _in(host(url), COMMISSION_LABS)
 
 
 def is_pr_wire(url: str) -> bool:

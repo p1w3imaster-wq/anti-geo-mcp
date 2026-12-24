@@ -7,8 +7,9 @@ import asyncio
 from collections.abc import Sequence
 
 from . import __version__
-from .models import Report
+from .models import Recommendation, Report
 from .pipeline import MAX_SOURCES, verify
+from .recommend import recommend
 from .text import clean
 
 
@@ -35,7 +36,36 @@ def _parser() -> argparse.ArgumentParser:
     )
     check.add_argument("--crawler", help="http (default), firecrawl, or an installed plug-in")
     check.add_argument("--json", action="store_true", help="print the full report as JSON")
+    find = commands.add_parser("recommend", help="find physical products for a need (prototype)")
+    find.add_argument("need", help="a kind of product, e.g. 'air fryer'")
+    find.add_argument("--category", default="", help="narrows it, e.g. 'small kitchen'")
+    find.add_argument("--budget", type=float, metavar="USD", help="highest price")
+    find.add_argument("--json", action="store_true", help="print the full result as JSON")
     return parser
+
+
+def render_picks(found: Recommendation) -> str:
+    lines = [found.summary]
+    for title, picks in (
+        ("Proven classics", found.proven_classics),
+        ("Genuine new winners", found.new_winners),
+        ("Leads, one kind of source only", found.leads),
+    ):
+        lines += ["", title] if picks else []
+        for p in picks:
+            price = f", about {p.price_usd:g} USD" if p.price_usd else ""
+            lines.append(f"  {p.name} ({', '.join(v.value for v in p.voices)}{price}) {p.note}")
+            lines += [f"    + {q.excerpt}\n      {q.url}" for q in p.support]
+            lines += [f"    - {d.excerpt}\n      {d.url}" for d in p.drawbacks]
+            lines += [f"    ? {q.excerpt}\n      {q.url}" for q in p.unsorted_quotes]
+            lines += [f"    ! recall ({r.scope}, {r.date}) {r.title}" for r in p.recalls]
+            lines += [f"    ! terms: {q.excerpt}" for q in p.terms]
+    if found.filtered_noise:
+        lines += ["", "Filtered noise"]
+        lines += [f"  {n.reason}\n    {n.url}" for n in found.filtered_noise]
+    if found.warnings:
+        lines += ["", "Warnings", *(f"  {w}" for w in found.warnings)]
+    return "\n".join(clean(x) for x in "\n".join(lines).split("\n"))
 
 
 def render(report: Report) -> str:
@@ -82,6 +112,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         from .server import server
 
         server.run()
+        return
+    if args.command == "recommend":
+        try:
+            found = asyncio.run(recommend(args.need, args.category, args.budget))
+        except ValueError as error:
+            parser.error(str(error))
+        print(found.model_dump_json(indent=2) if args.json else render_picks(found))
         return
     try:
         report = asyncio.run(

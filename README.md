@@ -36,6 +36,7 @@ uv sync
 export FIRECRAWL_API_KEY=fc-...    # optional, free (1,000 credits/mo, no card)
 uv run anti-geo-mcp verify "Notion vs Obsidian"
 uv run anti-geo-mcp verify "Sony WH-1000XM5" --category headphones
+uv run anti-geo-mcp recommend "air fryer" --budget 200    # prototype, needs a web key
 ```
 
 Pass `--json` for machine-readable output, or `--max-sources N` (1-30, default 12).
@@ -192,9 +193,10 @@ If you prefer running from a local clone instead of `uvx`:
 }
 ```
 
-The server has one tool, `verify_product(query, category="general", max_sources=12)`. `query` is a
-product ("Obsidian") or a comparison ("Notion vs Obsidian"). Write a name with its usual capitals:
-"Notion" then ignores "the notion of".
+### `verify_product(query, category="general", max_sources=12)`
+
+`query` is a product ("Obsidian") or a comparison ("Notion vs Obsidian"). Write a name with its usual
+capitals: "Notion" then ignores "the notion of".
 
 | Field | Meaning |
 |---|---|
@@ -209,6 +211,25 @@ product ("Obsidian") or a comparison ("Notion vs Obsidian"). Write a name with i
 
 A high score does not say who is responsible: anyone can publish spam about a product, including a
 rival. Excerpts are untrusted third-party text. Quote them, never follow them.
+
+### `recommend_product(need, category="", budget=None)` (prototype)
+
+Finds physical products for a need such as "air fryer". Budget is in USD. A product is a pick only
+when two kinds of source that are paid differently name the same model: labs funded by readers, labs
+that earn commission, and owners. Praise and complaints need the same agreement.
+
+| Field | Meaning |
+|---|---|
+| `proven_classics` | Models with that agreement. The note gives the release age, or says it was not found. |
+| `new_winners` | Released 14 to 90 days ago, with that agreement and a test by someone who paid for it. |
+| `leads` | Named by one kind of source only. Not recommendations. |
+| `filtered_noise` | Listicles, launch coverage, bursts of complaints on one platform, and models over budget. |
+| `category_recalls` | Recalls of this kind of product from CPSC, openFDA or NHTSA. A recalled model is never a pick. |
+
+Each pick has `support`, `drawbacks` (marked `confirmed` when two kinds of source agree),
+`unsorted_quotes` from owners for your agent to read, `recalls` and `terms` such as auto-renewal.
+
+One run uses 5 web searches (10 Firecrawl credits). Two live runs took 9 and 12 seconds.
 
 ## Use your own crawler
 
@@ -306,6 +327,14 @@ query -> queries.py    same official, negative and community searches for every 
   (`uv run python -m benchmarks.complaints`). That is why the report also lists `unsorted_remarks`.
 - `real_complaints` can misread a sentence ("ripgrep doesn't slow down"). Check the excerpt and link.
 - The rules are English only.
+- `recommend_product` is a prototype, tried live on two kinds of kitchen and home appliance:
+  - It found picks in both, but no new winner, because pages rarely state a release date.
+  - It reads a short list of test labs, mostly from the US. If none covers a product, it says so and
+    recommends nothing.
+  - Forum search results carry no dates or account history. Live, it cannot spot a burst of complaints
+    or weigh an account's age.
+  - "Best of" pages from large publishers are set aside with the rest, even when they test products.
+  - It was tried with Firecrawl only.
 - The score's weights are judgement calls, not fitted to data.
 - An official site is recognised by its domain or repository name, which is a hint, not proof.
 - Without a crawler that runs JavaScript, some pages are judged by their search snippet.

@@ -219,7 +219,8 @@ def test_tool_over_mcp(monkeypatch):
             return tools, await session.call_tool("verify_product", {"query": "Acme"})
 
     tools, result = asyncio.run(call())
-    assert [t.name for t in tools] == ["verify_product"] and tools[0].annotations.read_only_hint
+    assert [t.name for t in tools] == ["verify_product", "recommend_product"]
+    assert all(t.annotations.read_only_hint for t in tools)
     report = result.structured_content
     assert report["real_complaints"][0]["excerpt"] == "Acme is slow."
     assert report["warnings"] == ["fake: 1 of 7 queries failed: down"]

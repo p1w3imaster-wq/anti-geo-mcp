@@ -526,6 +526,16 @@ def _verdict(report: Report) -> str:
     return " ".join(parts)
 
 
+def classify(sources: Sequence[Source], names: list[str], now: datetime) -> list[Item]:
+    """Every source with its category, for callers that do not start from a product name."""
+    items = [Item(s, _read(s)) for s in {canonical(s.url): s for s in sources}.values()]
+    for item in items:
+        _classify(item, now)
+    _find_scripted_posts(items, names)
+    _collapse_duplicates(items)
+    return items
+
+
 @dataclass
 class Judgement:
     """Every on-topic source with its category, before the report is cut to size."""
@@ -650,4 +660,4 @@ def _balanced(found: list[T], entities: list[str], limit: int) -> list[T]:
     return [c for e in entities for c in [x for x in found if x.entity == e][:share]][:limit]
 
 
-__all__ = ["WEIGHTS", "analyze", "judge"]
+__all__ = ["WEIGHTS", "analyze", "classify", "judge"]

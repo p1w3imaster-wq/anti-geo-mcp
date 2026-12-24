@@ -55,18 +55,21 @@ async def _within(seconds: float, jobs: Iterable[Coroutine[Any, Any, T]]) -> lis
 
 
 async def _run_backend(
-    backend: Backend, plan: QueryPlan
+    backend: Backend,
+    plan: QueryPlan,
+    slots_free: int = 2,  # what free search plans allow for long runs
+    seconds: float | None = None,
 ) -> tuple[list[list[Source]], BackendStatus]:
     queries: Sequence[SearchQuery] = plan.queries
     if backend.compact:
         queries = list({(q.entity, q.intent): q for q in reversed(plan.queries)}.values())
-    slots = asyncio.Semaphore(2)  # what free search plans allow
+    slots = asyncio.Semaphore(slots_free)
 
     async def one(query: SearchQuery) -> list[Source]:
         async with slots:
             return await backend.search(query, RESULTS_PER_QUERY)
 
-    done = await _within(SEARCH_SECONDS, (one(q) for q in queries))
+    done = await _within(seconds or SEARCH_SECONDS, (one(q) for q in queries))
     lists: list[list[Source]] = []
     errors: list[str] = []
     for result in done:
@@ -94,7 +97,9 @@ def _interleave(lists: list[list[Source]]) -> list[Source]:
     return [x[i] for i in range(longest) for x in lists if i < len(x)]
 
 
-async def _open_pages(crawler: Crawler, urls: list[str]) -> tuple[list[str | None], BackendStatus]:
+async def _open_pages(
+    crawler: Crawler, urls: list[str], seconds: float | None = None
+) -> tuple[list[str | None], BackendStatus]:
     async def one(url: str) -> str | None:
         try:
             await check_public(url)  # here, so that no crawler can be sent to a private address
@@ -102,7 +107,7 @@ async def _open_pages(crawler: Crawler, urls: list[str]) -> tuple[list[str | Non
             return None
         return await crawler.html(url)
 
-    done = await _within(PAGE_SECONDS, (one(u) for u in urls))
+    done = await _within(seconds or PAGE_SECONDS, (one(u) for u in urls))
     pages: list[str | None] = []
     errors: list[str] = []
     for result in done:

@@ -9,8 +9,9 @@ from mcp_types import ToolAnnotations
 from pydantic import Field
 
 from . import __version__
-from .models import Report
+from .models import Recommendation, Report
 from .pipeline import MAX_SOURCES, verify
+from .recommend import recommend
 
 server = MCPServer(
     "anti-geo",
@@ -56,3 +57,24 @@ async def verify_product(
     geo_suspicion_score for how manipulated the search results look.
     """
     return await verify(query, category, max_sources)
+
+
+@server.tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=True))
+async def recommend_product(
+    need: Annotated[
+        str,
+        Field(min_length=2, max_length=80, description="A kind of physical product: 'air fryer'."),
+    ],
+    category: Annotated[
+        str, Field(max_length=60, description="Narrows it, e.g. 'small kitchen' or 'for pets'.")
+    ] = "",
+    budget: Annotated[
+        float | None, Field(gt=0, description="Highest price in USD, if there is one.")
+    ] = None,
+) -> Recommendation:
+    """Find physical products that differently paid sources agree on (prototype).
+
+    Returns proven classics, genuine new winners, leads with only one kind of source, filtered
+    noise, and official recalls. Use verify_product on a pick before recommending it.
+    """
+    return await recommend(need, category, budget)
