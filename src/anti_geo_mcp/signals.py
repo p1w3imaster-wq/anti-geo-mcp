@@ -20,10 +20,16 @@ from .urls import (
 
 COMPLAINT_THEMES = {
     "billing": r"refund(?! (?:policy|policies|period|window|guarantee))|hidden fees?|overcharg\w+|charged (?:me|us|twice)|price (?:hike|increase)"
-    r"|cancel(?:l?ing|l?ation)? (?:my|the|a|was|is)|too expensive|surprise bill",
+    r"|(?<!noise )(?<!noise-)(?<!echo )\bcancel(?:l?ing|l?ation)? (?:my|the|a|their|was|is)\b|(?:hard|difficult|impossible|confusing)\b[^.;]{0,40}\bto cancel\b|too expensive|surprise bill",
     "reliability": r"\bbugs?\b(?! bounty)|\bbuggy\b|crash(?:es|ed|ing)?|outages?|data loss|lost (?:my|our|all)"
     r"|broken|does(?:n't| not) work|stopped working|corrupt\w*|unreliable|\bfails?\b|regression",
     "performance": r"\bslow\b|sluggish|\blag(?:s|gy|ging)?\b|unusable|memory leak|high cpu|bloat\w*",
+    "hardware": r"\b(?:hinge|battery|charging|pairing|bluetooth|connection|connectivity|speaker|mic(?:rophone)?"
+    r"|motor|pump|zipper|button|screen|build|comfort|hardware)s? (?:quality )?(?:failures?|problems?|issues?|defects?"
+    r"|repairs?|died|broke|snapped|cracked)\b|\bfell apart\b|\b(?:defective|flimsy|uncomfortable)\b"
+    r"|(?:won't|will not|stopped|keeps?) (?:charg\w+|pair(?:ing)?|connect(?:ing)?|disconnecting|sagging)\b"
+    r"|doesn't (?:charge|pair)\b"
+    r"|\b(?:it|they|hinges?|straps?|zippers?|frames?) (?:just )?(?:snapped|cracked|sagged)\b",
     "support": r"(?:no|terrible|awful|poor|bad|useless) (?:customer )?support|never (?:replied|responded)"
     r"|ignored my",
     "lock-in or quitting": r"\block-?in\b|switched away|(?:stopped|quit) using|moved away|migrated (?:off|away)"
@@ -33,7 +39,7 @@ COMPLAINT_THEMES = {
 }
 _COMPLAINTS = {k: re.compile(v, re.I) for k, v in COMPLAINT_THEMES.items()}
 _NEGATED = re.compile(
-    r"\b(?:no|not|never|without|zero|isn't|wasn't|aren't|fixed|fixes|resolved|solves?)\b"
+    r"\b(?:no|not|never|without|zero|isn't|wasn't|aren't|fix(?:ed|es)?|resolved|solves?|avoids?|prevents?|troubleshoot\w*)\b"
     r"[^,.;]{0,18}$",
     re.I,
 )
@@ -123,6 +129,14 @@ def complaint_in(text: str) -> tuple[str, list[str]] | None:
 _CLAUSE = re.compile(r"[,;:()\u2013\u2014]\s*|\s(?=(?:but|while|whereas|although)\s)", re.I)
 
 
+_CARRIES_ON = re.compile(
+    # "but the Bolt" and "but users of Bolt" change the subject.
+    r"but (?:it|its|it's|the(?! (?-i:[A-Z]))|(?:(?:many|some|most|several|a few) )?"
+    r"(?:owners|buyers|users|customers)(?! of\b))\b",
+    re.I,
+)
+
+
 def complaint_about(entity: str, text: str) -> tuple[str, list[str]] | None:
     """A complaint whose own clause names the entity, or carries on from it with 'but it'.
 
@@ -133,7 +147,7 @@ def complaint_about(entity: str, text: str) -> tuple[str, list[str]] | None:
             continue
         clauses = _CLAUSE.split(sentence)
         for i, clause in enumerate(clauses):
-            follows = i > 0 and re.match(r"but (?:it|its|it's|the)\b", clause, re.I)
+            follows = i > 0 and _CARRIES_ON.match(clause)
             if mentions(entity, clause) or (follows and mentions(entity, clauses[i - 1])):
                 hit = complaint_in(clause)
                 if hit:

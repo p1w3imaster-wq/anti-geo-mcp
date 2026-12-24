@@ -7,6 +7,7 @@ from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from typing import TypeVar
 
 from . import cluster, injection, signals
 from .models import (
@@ -20,6 +21,7 @@ from .models import (
     FilteredSource,
     Flag,
     QueryPlan,
+    Remark,
     Report,
     Source,
     SuspicionLevel,
@@ -51,6 +53,7 @@ WEIGHTS = {
     Tactic.FABRICATED_STATS: 10,
 }
 MIN_SOURCES_TO_SCORE = 3
+T = TypeVar("T", Complaint, Remark)
 BURST_WINDOW = timedelta(hours=72)
 BURST_POSTS = 4
 
@@ -300,7 +303,9 @@ def _confidence(votes: int, backends: Sequence[BackendStatus], warnings: list[st
     mostly_failed = any(b.failed * 2 > b.requests for b in backends)
     if votes < 3 or mostly_failed:  # many forum posts do not make up for a missing web search
         return "low"
-    return "high" if votes >= 8 and not warnings else "medium"
+    # A crawler that is blocked reports no error, yet the pages behind the snippets stay unread.
+    unread = any(b.results * 2 < b.requests for b in backends if b.backend.startswith("crawler:"))
+    return "high" if votes >= 8 and not warnings and not unread else "medium"
 
 
 def _web_unseen(items: list[Item], backends: Sequence[BackendStatus]) -> bool:
@@ -400,6 +405,28 @@ def _complaints(items: list[Item], entities: list[str]) -> list[Complaint]:
     return found
 
 
+def _remarks(items: list[Item], complaints: list[Complaint], entities: list[str]) -> list[Remark]:
+    """Kept outside sources without a recognised complaint, for the caller to read itself."""
+    sorted_out = {(c.entity, c.url) for c in complaints}
+    found = []
+    for item in items:
+        if not item.usable or item.category is Category.PRIMARY_OFFICIAL:
+            continue
+        lines = sentences(item.page.visible)
+        for entity in entities:
+            if (entity, item.url) in sorted_out:
+                continue
+            at = next((n for n, line in enumerate(lines) if mentions(entity, line)), None)
+            if at is None:
+                continue
+            excerpt = one_line(" ".join(lines[at : at + 3]))
+            found.append(
+                Remark(entity=entity, excerpt=excerpt, url=item.url, source_type=item.category)
+            )
+    found.sort(key=lambda r: r.source_type not in INDEPENDENT)
+    return found
+
+
 def _evidence(items: list[Item], entities: list[str]) -> list[Evidence]:
     found = []
     has_repo = any(i.source.kind == "repo" and i.owner for i in items)
@@ -487,8 +514,10 @@ def _verdict(report: Report) -> str:
         parts.append(
             f"{entity}: {n} independent complaint{'s' if n != 1 else ''} found."
             if n
-            else f"{entity}: no independent complaints found, which is not proof there are none."
+            else f"{entity}: no independent complaints recognised, but there may be some."
         )
+    if report.unsorted_remarks:
+        parts.append("Read unsorted_remarks too: the rules miss complaints in everyday words.")
     outside = sum(not e.self_asserted for e in report.primary_evidence)
     parts.append(
         f"{report.independent_votes} independent sources remain after filtering; "
@@ -592,6 +621,9 @@ def analyze(
         confidence=_confidence(votes, backends, warnings),
         flags=flags,
         real_complaints=_balanced(complaints, plan.entities, max_items),
+        unsorted_remarks=_balanced(
+            _remarks(items, complaints, plan.entities), plan.entities, max_items
+        ),
         primary_evidence=_evidence(items, plan.entities)[:max_items],
         uncorroborated_claims=claims[:max_items],
         verified_facts=list(facts),
@@ -612,10 +644,10 @@ def analyze(
     return report
 
 
-def _balanced(complaints: list[Complaint], entities: list[str], limit: int) -> list[Complaint]:
+def _balanced(found: list[T], entities: list[str], limit: int) -> list[T]:
     """Equal room for each product, so a comparison is not decided by who fills the list."""
     share = max(1, limit // len(entities))
-    return [c for e in entities for c in [x for x in complaints if x.entity == e][:share]][:limit]
+    return [c for e in entities for c in [x for x in found if x.entity == e][:share]][:limit]
 
 
 __all__ = ["WEIGHTS", "analyze", "judge"]

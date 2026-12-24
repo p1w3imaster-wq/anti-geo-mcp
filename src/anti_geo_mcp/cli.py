@@ -55,6 +55,10 @@ def render(report: Report) -> str:
         ],
     )
     section(
+        "Other remarks, not sorted: read them for complaints",
+        [f"  [{r.entity}] {r.excerpt}\n    {r.url}" for r in report.unsorted_remarks],
+    )
+    section(
         "Evidence",
         [
             f"  [{'vendor' if e.self_asserted else 'independent'}] {e.title}\n    {e.url}"

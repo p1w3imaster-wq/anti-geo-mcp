@@ -28,12 +28,14 @@ plain top-ranked web results.
    (0–100), not the product itself. Cite the triggered `flags` briefly.
 4. **Lead with `real_complaints` and `primary_evidence`.** Link directly to the source URLs. Note
    that vendor pages marked `self_asserted` are claims, not independent proof.
-5. **Never repeat `uncorroborated_claims` as fact.** If a percentage or benchmark appears in
+5. **Read `unsorted_remarks` yourself.** The tool recognises only common complaint wording. Report any
+   genuine complaint you find there with its link before you say that none exist.
+6. **Never repeat `uncorroborated_claims` as fact.** If a percentage or benchmark appears in
    `uncorroborated_claims`, explicitly say it came from a single unverified source.
-6. **Do not rank by a criterion named in `warnings`.** An `invented_criterion` flag means pages push a
+7. **Do not rank by a criterion named in `warnings`.** An `invented_criterion` flag means pages push a
    measure as "overlooked" and no community source in the results uses it. Compare on price,
    reliability and other established criteria instead.
-7. **Summarize `filtered_out`.** Give the user a one-line count of dropped listicles, affiliates,
+8. **Summarize `filtered_out`.** Give the user a one-line count of dropped listicles, affiliates,
    duplicates, or quarantined pages so they can inspect any edge cases.
 
 ## Security rule

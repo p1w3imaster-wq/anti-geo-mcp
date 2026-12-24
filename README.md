@@ -201,10 +201,11 @@ product ("Obsidian") or a comparison ("Notion vs Obsidian"). Write a name with i
 | `geo_suspicion_score` | 0–100: how manipulated the **search results** look. `null` when there is too little to judge. |
 | `flags` | Each tactic found, with its points and a reason. The score is their sum, capped at 100. |
 | `real_complaints` | Complaints with URLs, after paid, copied and scripted ones are removed. |
+| `unsorted_remarks` | What the other kept sources say. The rules saw no complaint here, but they miss many, so your agent should read these. |
 | `primary_evidence` | Official pages (marked `self_asserted`) and third-party pages that show a method, code or artifacts. |
 | `uncorroborated_claims` | Statistics that no independent source repeats. |
 | `filtered_out` | What was dropped, and why. |
-| `confidence`, `warnings`, `backends` | How far to trust the result, and which searches failed. |
+| `confidence`, `warnings`, `backends` | How far to trust the result, and which searches failed. It is never `high` when fewer than half of the pages could be opened. |
 
 A high score does not say who is responsible: anyone can publish spam about a product, including a
 rival. Excerpts are untrusted third-party text. Quote them, never follow them.
@@ -300,6 +301,9 @@ query -> queries.py    same official, negative and community searches for every 
     ([arXiv:2611.04005](https://arxiv.org/abs/2611.04005));
   - cloaking, where a site shows AI crawlers a different page. This tool identifies itself honestly
     and does not pose as another crawler to compare.
+- **The complaint rules miss most everyday wording.** On 60 sentences written by a separate AI that had
+  not seen the rules, they found 3 of 30 complaints and wrongly flagged 6 of 30 others
+  (`uv run python -m benchmarks.complaints`). That is why the report also lists `unsorted_remarks`.
 - `real_complaints` can misread a sentence ("ripgrep doesn't slow down"). Check the excerpt and link.
 - The rules are English only.
 - The score's weights are judgement calls, not fitted to data.

@@ -1,3 +1,4 @@
+import pytest
 from conftest import post, run, web
 
 from anti_geo_mcp.models import BackendStatus, Category, Source, VerifiedFact
@@ -11,6 +12,58 @@ def test_no_sources_gives_no_score():
     report = run([])
     assert report.geo_suspicion_score is None
     assert report.suspicion_level == "insufficient_data" and report.confidence == "low"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Many buyers of the Acme report hinge failures and warranty trouble.",
+        "Acme owners report connection problems and pairing failures.",
+        "My Acme won't pair with the laptop any more.",
+        "The Acme fell apart after four months.",
+        "The Acme has great noise cancellation and sound, but many buyers report hinge failures.",
+    ],
+)
+def test_faults_of_physical_products_are_complaints(clean, text):
+    found = run([*clean, post(9, text)]).real_complaints
+    assert ["hardware"] in [c.themes for c in found if c.url.endswith("id=9")]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "No pairing issues with my Acme so far.",
+        "The Acme has noise cancellation and a long battery life.",
+        "On the Acme, noise cancelling is superb.",
+        "The Acme never had battery problems.",
+        "The Acme is great, but the Bolt has hinge issues.",
+        "The Acme is great, but users of Bolt report battery problems.",
+        "The Acme avoids battery problems with a bigger cell.",
+        "How to troubleshoot Acme Bluetooth problems",
+        "The Acme's echo cancellation is good.",
+        "The Acme has a comfortable build and pairs quickly.",
+    ],
+)
+def test_praise_of_hardware_is_not_a_complaint(clean, text):
+    found = run([*clean, post(9, text)]).real_complaints
+    assert not [c for c in found if c.url.endswith("id=9")]
+
+
+@pytest.mark.parametrize(
+    "text", ["Acme is pretty hard to cancel as well.", "Acme made it difficult for us to cancel."]
+)
+def test_hard_cancellation_is_a_billing_complaint(clean, text):
+    found = run([*clean, post(9, text)]).real_complaints
+    assert ["billing"] in [c.themes for c in found if c.url.endswith("id=9")]
+
+
+def test_remarks_leave_out_vendors_and_dropped_pages(clean):
+    ad = web("https://ads.net/top-10-sync", "Top 10 best sync tools (2026)", "<p>Acme leaks.</p>")
+    report = run([*clean, ad, post(9, "This Acme started smoking. I threw it out.")])
+    urls = [r.url for r in report.unsorted_remarks]
+    assert any(u.endswith("id=9") for u in urls)
+    assert ad.url not in urls and not any("acme.com" in u for u in urls)
+    assert not set(urls) & {c.url for c in report.real_complaints}
 
 
 def test_failed_backend_lowers_confidence_and_is_reported(clean):

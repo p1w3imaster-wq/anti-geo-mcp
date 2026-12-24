@@ -116,6 +116,13 @@ def test_confidence_is_low_when_most_web_searches_failed():
     assert run(posts, backends=[down]).confidence == "low"
 
 
+@pytest.mark.parametrize(("opened", "expected"), [(5, "medium"), (6, "high")])
+def test_confidence_is_not_high_when_most_pages_stayed_shut(opened, expected):
+    posts = [post(i, f"Acme remark {i}") for i in range(20)]
+    crawler = BackendStatus(backend="crawler:http", ok=True, results=opened, requests=12)
+    assert run(posts, backends=[crawler]).confidence == expected
+
+
 def test_no_score_when_web_search_failed_and_no_web_page_was_seen():
     posts = [post(i, f"Acme remark {i}") for i in range(20)]
     down = BackendStatus(backend="public_web", ok=False, requests=7, failed=7, detail="refused")
